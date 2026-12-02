@@ -4,7 +4,8 @@
  * SYNTHETIC: every text below is hand-written. The authors, sources and model
  * replies are invented to show each outcome, including one reply whose quote
  * is not in the source. No model produced them, and the app says so on
- * screen. Replace this with a recorded real run before submission.
+ * screen. A recorded real run may replace it later, labelled with its model
+ * and date.
  */
 export interface SampleRun {
   synthetic: boolean;
