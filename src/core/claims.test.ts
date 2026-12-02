@@ -94,6 +94,21 @@ describe("splitSentences", () => {
     expect(spans).toHaveLength(1);
   });
 
+  // With a limit the splitter may stop reading early, but it must give exactly the sentences of the whole
+  // text that end within the limit.
+  it.each([
+    "One is here. Two is here! Three? Four.",
+    "It rose. [but only in mice] [2] Then it fell.   \n\n  Next paragraph [1].  ",
+    "Mortality decreased. [Table 1] COVID-19 cases declined.\n\n\nSmith et al. Found it, e.g. In mice.",
+    "A heading\n\nThe text.   ",
+    "No stop at all   ",
+  ])("gives the same sentences up to any limit: %j", (text) => {
+    const all = sentenceSpans(text);
+    for (let until = 0; until <= text.length + 1; until += 1) {
+      expect(sentenceSpans(text, until)).toEqual(all.filter((span) => span.end <= until));
+    }
+  });
+
   it("always splits at a blank line", () => {
     expect(splitSentences("A heading\n\nThe text.")).toEqual(["A heading", "The text."]);
   });

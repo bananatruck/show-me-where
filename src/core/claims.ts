@@ -204,6 +204,16 @@ function startsASentence(word: string): boolean {
   return /^(?:[\p{Lu}\p{N}"'([\u201C\u2018]|\p{Script=Greek}|\p{Ll}+[\p{Lu}\p{N}])/u.test(word);
 }
 
+/** The paragraphs of a text as [start, end] offsets, split at blank lines, found as they are needed. */
+function* paragraphRanges(text: string): Generator<[number, number]> {
+  let from = 0;
+  for (const sep of text.matchAll(/\n\s*\n/g)) {
+    yield [from, sep.index];
+    from = sep.index + sep[0].length;
+  }
+  yield [from, text.length];
+}
+
 /** One sentence's offsets in the text it came from. */
 export interface SentenceSpan {
   start: number;
@@ -228,19 +238,17 @@ function trimmedSpan(text: string, start: number, stop: number, end: number): Se
  * when whitespace and then a capital letter, digit, quote, or bracket follow,
  * unless the full stop ends an abbreviation such as "e.g." or an initial.
  * A blank line always ends a sentence.
+ *
+ * With `until`, only the sentences that end at or before it are returned, exactly as in the result for
+ * the whole text, and little of the text after it is read.
  */
-export function sentenceSpans(text: string): SentenceSpan[] {
+export function sentenceSpans(text: string, until = Number.POSITIVE_INFINITY): SentenceSpan[] {
   const spans: SentenceSpan[] = [];
   const qualificationAt = qualificationReader(text);
-  const paragraphs: [number, number][] = [];
-  let from = 0;
-  for (const sep of text.matchAll(/\n\s*\n/g)) {
-    paragraphs.push([from, sep.index]);
-    from = sep.index + sep[0].length;
-  }
-  paragraphs.push([from, text.length]);
 
-  for (const [pStart, pEnd] of paragraphs) {
+  for (const [pStart, pEnd] of paragraphRanges(text)) {
+    // Every sentence still to come starts here or later, so it ends past the limit.
+    if (pStart >= until) return spans;
     let start = pStart;
     let i = pStart;
     // The stop and end of the latest sentence ending scanned since `start`, so that the paragraph's final
@@ -248,6 +256,8 @@ export function sentenceSpans(text: string): SentenceSpan[] {
     let pending: { stop: number; end: number } | null = null;
     while (i < pEnd) {
       const ch = text[i];
+      // A sentence still to come ends after this character, so past the limit.
+      if (i >= until && !/\s/.test(ch ?? "")) return spans;
       if (ch === "." || ch === "!" || ch === "?") {
         let stop = i + 1;
         while (stop < pEnd && "\"')\u201D\u2019".includes(text[stop] ?? "")) stop += 1;
@@ -268,6 +278,7 @@ export function sentenceSpans(text: string): SentenceSpan[] {
           !(ch === "." && isAbbreviation(text, start, i));
         if (boundary) {
           const span = trimmedSpan(text, start, stop, end);
+          if (span && span.end > until) return spans;
           if (span) spans.push(span);
           start = end;
           pending = null;
@@ -285,6 +296,7 @@ export function sentenceSpans(text: string): SentenceSpan[] {
       if (pending !== null && /^\s*$/.test(text.slice(pending.end, pEnd))) {
         last.stop = Math.min(Math.max(pending.stop, last.start), last.end);
       }
+      if (last.end > until) return spans;
       spans.push(last);
     }
   }
