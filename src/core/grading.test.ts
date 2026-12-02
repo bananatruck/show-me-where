@@ -19,6 +19,24 @@ function reply(grade: string, evidence: string, reason = "Short reason."): strin
 }
 
 describe("parseModelReply", () => {
+  it.each([
+    ["an upper-case label", "```JSON\n" + reply("supported", "x") + "\n```"],
+    ["no label", "```\n" + reply("supported", "x") + "\n```"],
+    ["the first of two blocks", "```json " + reply("supported", "x") + " ```\n```json\n{}\n```"],
+    ["an unclosed fence before plain JSON", "```json\n" + reply("supported", "x")],
+  ])("reads a fenced reply with %s", (_, raw) => {
+    expect(parseModelReply(raw)?.grade).toBe("supported");
+  });
+
+  // An unclosed fence followed by a long run of whitespace made the fence pattern backtrack over every
+  // split of that run, so a reply of a few thousand spaces took seconds.
+  it("gives up quickly on an unclosed fence followed by a long run of whitespace", () => {
+    const started = performance.now();
+    const parsed = parseModelReply("```json" + " ".repeat(5000) + "x");
+    expect(performance.now() - started).toBeLessThan(1500);
+    expect(parsed).toBeNull();
+  });
+
   it.each(["supported", "partly_supported", "not_supported", "cannot_tell"])(
     "reads a valid %s reply",
     (grade) => {

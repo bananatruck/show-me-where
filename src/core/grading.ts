@@ -95,8 +95,16 @@ function isModelGrade(value: unknown): value is ModelGrade {
 
 /** The JSON text inside a reply: a fenced block if there is one, else the outermost braces. */
 function jsonText(raw: string): string | null {
-  const fenced = /```(?:json)?\s*([\s\S]*?)\s*```/i.exec(raw);
-  if (fenced?.[1] !== undefined) return fenced[1];
+  // The first fence, an optional "json" label, and everything up to the next fence, trimmed. Found with
+  // plain searches: a pattern with whitespace on both sides of a lazy group backtracks over every split of
+  // a long whitespace run when the fence is never closed.
+  const open = raw.indexOf("```");
+  if (open !== -1) {
+    let from = open + 3;
+    if (raw.slice(from, from + 4).toLowerCase() === "json") from += 4;
+    const close = raw.indexOf("```", from);
+    if (close !== -1) return raw.slice(from, close).trim();
+  }
   const first = raw.indexOf("{");
   const last = raw.lastIndexOf("}");
   return first !== -1 && last > first ? raw.slice(first, last + 1) : null;
