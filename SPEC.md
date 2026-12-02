@@ -1,6 +1,6 @@
 # Show Me Where: specification
 
-Product name: Show Me Where (repository directory: claim-check).
+Product name: Show Me Where.
 Built for SLAY HACKS 2026 (https://slayy-hacks.devpost.com/), deadline Dec 7, 2026, 5:00 pm EST.
 
 ## The idea in one sentence
