@@ -68,6 +68,20 @@ describe("checkEvidence", () => {
     expect(checkEvidence(sentence, source)).toEqual({ ok: false, reason: "not_full_sentence" });
   });
 
+  // A bracket followed by a word that is capitalised anywhere, such as an acronym, can open a sentence of
+  // its own, so it does not qualify the sentence before it.
+  it("lets a bracket open the next sentence when an acronym follows it", () => {
+    const first = "Mortality decreased in all treated groups.";
+    const second = "[Table 1] COVID-19 cases declined in every region.";
+    const source = `${first} ${second}`;
+    expect(checkEvidence(first, source)).toMatchObject({ ok: true, after: second });
+    expect(checkEvidence(second, source)).toMatchObject({ ok: true, before: first });
+    expect(checkEvidence("COVID-19 cases declined in every region.", source)).toEqual({
+      ok: false,
+      reason: "not_full_sentence",
+    });
+  });
+
   it.each(["[1]", " [1, 3-5]", "[1][2]"])("accepts trailing numeric markers: %s", (marker) => {
     const sentence = "Treatment improved survival in adult patients.";
     expect(checkEvidence(sentence, sentence + marker)).toMatchObject({ ok: true });

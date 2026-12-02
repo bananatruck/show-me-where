@@ -74,6 +74,13 @@ const BRACKET_GROUP = /^\s*\[[^\]\n]*\][.!?]?["')\u201D\u2019]*/;
  * sentence before it when nothing of its own sentence follows: the paragraph ends, or a new sentence
  * starts. Then a quote of that sentence must include it. "[Table 1] shows the data." goes on after the
  * bracket, so it opens the next sentence instead.
+ *
+ * A word that is capitalised anywhere in a sentence, such as "COVID-19", "mRNA" or "40", does not show
+ * that a new sentence starts, so after such a word a bracket that can itself open a sentence, as in
+ * "[Table 1] COVID-19 cases declined.", opens the next sentence. Bracketed prose that starts in lower
+ * case, as in "[but only in mice]", cannot open a sentence, so it stays with the sentence before it.
+ * Proper nouns cannot be told apart from ordinary capitalised words here, so "[Table 1] Smith found"
+ * keeps the bracket with the sentence before it.
  */
 function qualificationEnd(text: string, from: number, pEnd: number): number | null {
   const group = BRACKET_GROUP.exec(text.slice(from, pEnd));
@@ -82,7 +89,17 @@ function qualificationEnd(text: string, from: number, pEnd: number): number | nu
   const rest = text.slice(after, pEnd);
   if (/^\s*$/.test(rest)) return after;
   const next = /^\s+(\S+)/.exec(rest)?.[1];
-  return next !== undefined && startsASentence(next) ? after : null;
+  if (next === undefined || !startsASentence(next)) return null;
+  const opensASentence = /^\s*\[["'(\u201C\u2018]*[\p{Lu}\p{N}]/u.test(group[0]);
+  return opensASentence && capitalisedAnywhere(next) ? null : after;
+}
+
+/**
+ * Whether a word looks the same at the start of a sentence as inside one: a number, a Greek letter, an
+ * acronym such as "COVID-19" or "US", or a lower-case word with a capital or digit inside such as "mRNA".
+ */
+function capitalisedAnywhere(word: string): boolean {
+  return /^["'(\u201C\u2018]*(?:\p{N}|\p{Script=Greek}|\p{Ll}+[\p{Lu}\p{N}]|\p{Lu}[\p{Lu}\p{N}])/u.test(word);
 }
 
 function isAbbreviation(textBeforeStop: string): boolean {

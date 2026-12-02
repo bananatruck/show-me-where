@@ -47,6 +47,14 @@ describe("splitSentences", () => {
     ["It rose. [but only in mice]", ["It rose. [but only in mice]"]],
     ["It rose. [but only in mice] [2] Then it fell.", ["It rose. [but only in mice] [2]", "Then it fell."]],
     ["See below. [Table 1] shows the data.", ["See below.", "[Table 1] shows the data."]],
+    ["It rose. [but only in mice] COVID-19 cases fell.", ["It rose. [but only in mice]", "COVID-19 cases fell."]],
+    ["It rose. [Table 1] Then it fell.", ["It rose. [Table 1]", "Then it fell."]],
+    [
+      "Mortality decreased. [Table 1] COVID-19 cases declined.",
+      ["Mortality decreased.", "[Table 1] COVID-19 cases declined."],
+    ],
+    ["It rose. [Table 1] mRNA levels fell.", ["It rose.", "[Table 1] mRNA levels fell."]],
+    ["It rose. [Table 1] 40 patients died.", ["It rose.", "[Table 1] 40 patients died."]],
   ])("keeps a bracketed qualification with the sentence before it: %j", (text, sentences) => {
     expect(splitSentences(text)).toEqual(sentences);
   });
