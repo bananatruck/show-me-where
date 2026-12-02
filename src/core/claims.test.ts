@@ -70,6 +70,20 @@ describe("splitSentences", () => {
     expect(spans.length).toBeGreaterThan(0);
   });
 
+  // Many sentence endings can open brackets that all close at the same "]"; what follows that "]" must be
+  // read once, not once for every ending.
+  it.each([
+    ["a long word", "] " + "b".repeat(300000)],
+    ["a long run of spaces", "]" + " ".repeat(300000) + "b"],
+    ["a long run of quotes", "]" + "'".repeat(300000) + " b"],
+  ])("splits brackets that share one closing bracket quickly, followed by %s", (_, close) => {
+    const text = "It rose. [but".repeat(20000) + close;
+    const started = performance.now();
+    const spans = sentenceSpans(text);
+    expect(performance.now() - started).toBeLessThan(1500);
+    expect(spans.length).toBeGreaterThan(0);
+  });
+
   it("always splits at a blank line", () => {
     expect(splitSentences("A heading\n\nThe text.")).toEqual(["A heading", "The text."]);
   });

@@ -69,17 +69,50 @@ const MARKER_RUN = new RegExp(String.raw`^(?:\s*\[${MARKER_INNER}\])*`);
 // What may follow the "]" of bracketed prose after a stop, as in "It rose. [but only in mice]."
 const BRACKET_CLOSE = /\][.!?]?["')\u201D\u2019]*/y;
 
+/** What follows a closing bracket, up to the end of its paragraph. */
+interface AfterBracket {
+  /** Just after the "]" and any stop and closing quotes right after it. */
+  after: number;
+  /** "end" when only whitespace follows, "opener" or "anywhere" for a following word that can open a
+   * sentence (and, for "anywhere", looks the same inside one), "continues" for anything else. */
+  next: "end" | "opener" | "anywhere" | "continues";
+}
+
 /**
- * For each position, the index of the first "]" or line break at or after it (the text's length if none),
- * built in one pass so that finding where a bracket closes never rescans the rest of the paragraph.
+ * Finds the end of bracketed qualifications in one text (see `qualificationEnd`) in linear time overall.
+ * The first "]" or line break after each position is indexed in one pass, so an unclosed bracket never
+ * rescans the paragraph, and what follows each "]" is read once, because many sentence endings can open
+ * brackets that all close at the same "]".
  */
-function bracketStops(text: string): Int32Array {
+function qualificationReader(text: string): (from: number, pEnd: number) => number | null {
   const stops = new Int32Array(text.length + 1);
   stops[text.length] = text.length;
   for (let i = text.length - 1; i >= 0; i -= 1) {
     stops[i] = text[i] === "]" || text[i] === "\n" ? i : (stops[i + 1] ?? text.length);
   }
-  return stops;
+  const afterBrackets = new Map<number, AfterBracket>();
+
+  function afterBracket(close: number, pEnd: number): AfterBracket {
+    let read = afterBrackets.get(close);
+    if (read === undefined) {
+      BRACKET_CLOSE.lastIndex = close;
+      const after = close + (BRACKET_CLOSE.exec(text)?.[0].length ?? 1);
+      const rest = text.slice(after, pEnd);
+      const word = /^\s+(\S+)/.exec(rest)?.[1];
+      const next = /^\s*$/.test(rest)
+        ? "end"
+        : word === undefined || !startsASentence(word)
+          ? "continues"
+          : capitalisedAnywhere(word)
+            ? "anywhere"
+            : "opener";
+      read = { after, next };
+      afterBrackets.set(close, read);
+    }
+    return read;
+  }
+
+  return (from, pEnd) => qualificationEnd(text, stops, afterBracket, from, pEnd);
 }
 
 /**
@@ -98,6 +131,7 @@ function bracketStops(text: string): Int32Array {
 function qualificationEnd(
   text: string,
   stops: Int32Array,
+  afterBracket: (close: number, pEnd: number) => AfterBracket,
   from: number,
   pEnd: number,
 ): number | null {
@@ -106,14 +140,11 @@ function qualificationEnd(
   if (text[open] !== "[") return null;
   const close = stops[open + 1] ?? text.length;
   if (close >= pEnd || text[close] !== "]") return null;
-  BRACKET_CLOSE.lastIndex = close;
-  const after = close + (BRACKET_CLOSE.exec(text)?.[0].length ?? 1);
-  const rest = text.slice(after, pEnd);
-  if (/^\s*$/.test(rest)) return after;
-  const next = /^\s+(\S+)/.exec(rest)?.[1];
-  if (next === undefined || !startsASentence(next)) return null;
+  const { after, next } = afterBracket(close, pEnd);
+  if (next === "end" || next === "opener") return after;
+  if (next === "continues") return null;
   const opensASentence = /^["'(\u201C\u2018]*[\p{Lu}\p{N}]/u.test(text.slice(open + 1, close));
-  return opensASentence && capitalisedAnywhere(next) ? null : after;
+  return opensASentence ? null : after;
 }
 
 /**
@@ -170,7 +201,7 @@ function trimmedSpan(text: string, start: number, stop: number, end: number): Se
  */
 export function sentenceSpans(text: string): SentenceSpan[] {
   const spans: SentenceSpan[] = [];
-  const stops = bracketStops(text);
+  const qualificationAt = qualificationReader(text);
   const paragraphs: [number, number][] = [];
   let from = 0;
   for (const sep of text.matchAll(/\n\s*\n/g)) {
@@ -193,7 +224,7 @@ export function sentenceSpans(text: string): SentenceSpan[] {
         let end = stop + (MARKER_RUN.exec(text.slice(stop, pEnd))?.[0].length ?? 0);
         // A bracketed qualification is part of the sentence, so the sentence stops after it; numeric
         // markers may still follow.
-        const qualified = qualificationEnd(text, stops, end, pEnd);
+        const qualified = qualificationAt(end, pEnd);
         if (qualified !== null) {
           stop = qualified;
           end = qualified + (MARKER_RUN.exec(text.slice(qualified, pEnd))?.[0].length ?? 0);
