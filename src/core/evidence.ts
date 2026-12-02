@@ -54,13 +54,20 @@ function stripOuterQuotes(quote: string): string {
  */
 export function checkEvidence(quote: string, source: string): EvidenceCheck {
   const normalized = normalizeForMatch(quote);
-  const prepared = prepareSource(source);
-  const unchanged = checkNormalizedEvidence(normalized, prepared);
+  // Prepared at most once, and only for a quote long enough to be checked against it, because the reply
+  // controls the quote and preparing a large source is the costly part.
+  let prepared: PreparedSource | null = null;
+  const check = (q: string): EvidenceCheck => {
+    if (q.length < MIN_EVIDENCE_LENGTH) return { ok: false, reason: "too_short" };
+    prepared ??= prepareSource(source);
+    return checkNormalizedEvidence(q, prepared);
+  };
+  const unchanged = check(normalized);
   if (unchanged.ok) return unchanged;
   // Source quotation marks are evidence too. Only retry without a wrapper
   // after the literal quote fails the same whole-sentence checks.
   const unwrapped = stripOuterQuotes(normalized);
-  return unwrapped === normalized ? unchanged : checkNormalizedEvidence(unwrapped, prepared);
+  return unwrapped === normalized ? unchanged : check(unwrapped);
 }
 
 /** A source in match form, with its sentences indexed by where they start and end. */
@@ -102,10 +109,8 @@ function prepareSource(source: string): PreparedSource {
   return { text, spans, startsAt, endsAt };
 }
 
+/** Checks a quote of at least MIN_EVIDENCE_LENGTH characters in match form. */
 function checkNormalizedEvidence(q: string, source: PreparedSource): EvidenceCheck {
-  if (q.length < MIN_EVIDENCE_LENGTH) {
-    return { ok: false, reason: "too_short" };
-  }
   const { text: s, spans, startsAt, endsAt } = source;
   const sentence = (k: number) => {
     const span = spans[k];

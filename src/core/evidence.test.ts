@@ -1,5 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { sentenceSpans } from "./claims";
 import { MIN_EVIDENCE_LENGTH, checkEvidence, normalizeForMatch } from "./evidence";
+
+// The real splitter, watched so a test can tell whether the source was split at all.
+vi.mock("./claims", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./claims")>();
+  return { ...actual, sentenceSpans: vi.fn(actual.sentenceSpans) };
+});
 
 const SOURCE =
   "Participants slept 7.1 hours on average. Sleep \u201Cquality\u201D improved by 12% in the intervention group \u2013 but not in controls.\nThe effect faded after six weeks.";
@@ -92,6 +99,19 @@ describe("checkEvidence", () => {
       const result = checkEvidence(quote, source);
       expect(performance.now() - started).toBeLessThan(1500);
       expect(result).toEqual({ ok: false, reason: "not_full_sentence" });
+    },
+  );
+
+  // A reply controls the quote, so a quote too short to pass must be rejected before any work on the source.
+  it.each(["short", '"short"', '"' + "a".repeat(MIN_EVIDENCE_LENGTH - 3) + '"'])(
+    "rejects a too-short quote without splitting the source: %s",
+    (quote) => {
+      vi.mocked(sentenceSpans).mockClear();
+      expect(checkEvidence(quote, "A long source sentence that is never read. ".repeat(100))).toEqual({
+        ok: false,
+        reason: "too_short",
+      });
+      expect(sentenceSpans).not.toHaveBeenCalled();
     },
   );
 
