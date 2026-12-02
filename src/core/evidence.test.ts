@@ -103,7 +103,13 @@ describe("checkEvidence", () => {
   );
 
   // A reply controls the quote, so a quote too short to pass must be rejected before any work on the source.
-  it.each(["short", '"short"', '"' + "a".repeat(MIN_EVIDENCE_LENGTH - 3) + '"'])(
+  it.each([
+    "short",
+    '"short"',
+    '"' + "a".repeat(MIN_EVIDENCE_LENGTH - 3) + '"',
+    // Long enough only with its quotation marks, which the length check ignores.
+    '"' + "a".repeat(MIN_EVIDENCE_LENGTH - 2) + '"',
+  ])(
     "rejects a too-short quote without splitting the source: %s",
     (quote) => {
       vi.mocked(sentenceSpans).mockClear();
