@@ -94,7 +94,6 @@ Show Me Where itself is released under the [MIT License](LICENSE).
 Considered and not used:
 
 - React Bits: its licence is "MIT + Commons Clause" and forbids redistributing the components themselves, and this repository is public.
-- Kesh's Forge organisation: a search for matching components returned none that fit.
 - 21st.dev: not used; the one component this design needed came from Magic UI.
 
 ## Screenshots
