@@ -1,7 +1,7 @@
 # Devpost submission text: Show Me Where
 
 Copy each section into the matching Devpost field.
-The only placeholder is `VIDEO_URL_PENDING`, replaced with the video link after upload.
+The only placeholder is `https://youtu.be/84WYooD9sKA`, replaced with the video link after upload.
 
 ## Project name
 
@@ -103,4 +103,4 @@ A silent screen recording with captions, 2 minutes 44 seconds, of the built-in s
 It shows the app's built-in sample run, whose paragraph, sources and model replies are hand-written and synthetic, not a live model call.
 The captions say so at the start and again when live mode is shown.
 Script and captions: `submission/DEMO-SCRIPT.md`.
-Video link: VIDEO_URL_PENDING
+Video link: https://youtu.be/84WYooD9sKA
