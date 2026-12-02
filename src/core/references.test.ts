@@ -31,6 +31,15 @@ describe("splitDocument", () => {
 });
 
 describe("extractDoi", () => {
+  // Each trailing bracket is checked against the counts of opening and closing brackets, which must not be
+  // counted again over the whole DOI for every bracket removed.
+  it.each([")", "]", ".)"])("trims a long run of trailing %j quickly", (unit) => {
+    const started = performance.now();
+    const doi = extractDoi("10.1234/x" + unit.repeat(40000));
+    expect(performance.now() - started).toBeLessThan(1500);
+    expect(doi).toBe("10.1234/x");
+  });
+
   it("finds a bare DOI", () => {
     expect(extractDoi("Title. 10.1371/journal.pone.0000217")).toBe(
       "10.1371/journal.pone.0000217",
