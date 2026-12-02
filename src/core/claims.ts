@@ -155,8 +155,16 @@ function capitalisedAnywhere(word: string): boolean {
   return /^["'(\u201C\u2018]*(?:\p{N}|\p{Script=Greek}|\p{Ll}+[\p{Lu}\p{N}]|\p{Lu}[\p{Lu}\p{N}])/u.test(word);
 }
 
-function isAbbreviation(textBeforeStop: string): boolean {
-  const word = /([A-Za-z][A-Za-z.]*)$/.exec(textBeforeStop)?.[1];
+/**
+ * Whether the full stop at `stop` ends an abbreviation. Only the word right before the stop is read, a
+ * letter followed by letters and full stops, never text before `start`, so that a long run of
+ * abbreviations stays linear.
+ */
+function isAbbreviation(text: string, start: number, stop: number): boolean {
+  let from = stop;
+  while (from > start && /[A-Za-z.]/.test(text[from - 1] ?? "")) from -= 1;
+  while (from < stop && text[from] === ".") from += 1;
+  const word = text.slice(from, stop);
   if (!word) return false;
   // A single capital letter is an initial, as in "J. Doe".
   if (/^[A-Z]$/.test(word)) return true;
@@ -235,7 +243,7 @@ export function sentenceSpans(text: string): SentenceSpan[] {
           startsASentence(next) &&
           // The last full stop of an ellipsis does not end a sentence.
           !(ch === "." && text[i - 1] === ".") &&
-          !(ch === "." && isAbbreviation(text.slice(start, i)));
+          !(ch === "." && isAbbreviation(text, start, i));
         if (boundary) {
           const span = trimmedSpan(text, start, stop, end);
           if (span) spans.push(span);

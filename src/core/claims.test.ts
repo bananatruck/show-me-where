@@ -84,6 +84,16 @@ describe("splitSentences", () => {
     expect(spans.length).toBeGreaterThan(0);
   });
 
+  // A run of abbreviations or initials never ends the sentence, so checking each full stop must read only
+  // the word before it, not the whole sentence so far.
+  it.each(["Dr. Smith ", "J. A "])("splits a long run of abbreviations quickly: %j", (unit) => {
+    const text = unit.repeat(20000);
+    const started = performance.now();
+    const spans = sentenceSpans(text);
+    expect(performance.now() - started).toBeLessThan(1500);
+    expect(spans).toHaveLength(1);
+  });
+
   it("always splits at a blank line", () => {
     expect(splitSentences("A heading\n\nThe text.")).toEqual(["A heading", "The text."]);
   });
