@@ -153,7 +153,7 @@ Grades the model gives are worded as its reading: "Supported, in the model's rea
 Outcomes the app decides itself are worded plainly: "Cannot tell", "Source not reachable", "Check failed", "Sources disagree", "Not every cited source backs it".
 The verified sentence is always shown, highlighted inside the sentence before and after it, because the neighbouring sentences are where a "However, in our cohort" or a change of population usually sits.
 Under every kept quote a fixed line says the sentence is in the source word for word and that whether it backs the claim is the model's reading, so the reader should read it.
-Deterministic warnings point at what to read for: a number in the claim that is not in the quote, a negation in the quote that the claim lacks, hedged wording in the quote that the claim lacks, and wording that suggests earlier work.
+Deterministic warnings point at what to read for: a number in the claim that is not in the quote, a negation in the claim that the quote lacks or in the quote that the claim lacks, hedged wording in the quote that the claim lacks, and wording that suggests earlier work.
 Warnings never change a grade; they are pointers, not verdicts.
 The closing panel restates what the app checked and what it did not.
 

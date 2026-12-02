@@ -245,6 +245,9 @@ export function warningsFor(claim: string, evidence: string): string[] {
   const e = warningText(evidence);
   const negation = extraPhrases(c, e, NEGATIONS)[0];
   if (negation) warnings.push(`The quoted sentence says "${negation}" and the claim does not.`);
+  // The other direction matters as much: a backing quote that lacks the claim's own negation says the opposite.
+  const claimNegation = extraPhrases(e, c, NEGATIONS)[0];
+  if (claimNegation) warnings.push(`The claim says "${claimNegation}" and the quoted sentence does not.`);
   const hedge = extraPhrases(c, e, HEDGES)[0];
   if (hedge) warnings.push(`The quoted sentence is hedged ("${hedge}") and the claim is not.`);
   if (extraPhrases(c, e, EARLIER_WORK).length > 0) {

@@ -45,7 +45,7 @@ Only free models, whose ids end in `:free`, are accepted.
    If no complete sentence fits, the app tries the abstract.
 6. Each claim and one source's text go to a free OpenRouter model. The model must answer with a grade, one whole sentence copied from the source, and a reason.
 7. The app keeps a grade only if the quote is one or more whole sentences found in the source text and shares at least one key word with the claim when the claim has extractable key words. It normalises only quotes, dashes, ligatures, invisible characters and whitespace.
-8. A kept quote is shown highlighted between the sentences before and after it, with warnings when the claim has a number the quote lacks, or the quote has a negation, a hedge, or earlier-work wording that the claim lacks.
+8. A kept quote is shown highlighted between the sentences before and after it, with warnings when the claim has a number or a negation the quote lacks, or the quote has a negation, a hedge, or earlier-work wording that the claim lacks.
 9. Both `supported` and `partly_supported` count as backing grades.
    If every cited source has a backing grade, the headline is `partly_supported` when any source has that grade, otherwise `supported`.
    If some sources back the sentence and others do not, it reads "Not every cited source backs it".

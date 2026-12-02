@@ -210,6 +210,16 @@ describe("warningsFor", () => {
     expect(warningsFor("Rates rose 12.5%.", "Rates rose 12.5% overall.")).toEqual([]);
   });
 
+  it("flags a negation in the claim that the quote does not have", () => {
+    expect(warningsFor("Drug X did not reduce mortality.", "Drug X reduced mortality in adults.")).toEqual([
+      'The claim says "not" and the quoted sentence does not.',
+    ]);
+    expect(warningsFor("Naps don't improve recall.", "Naps improve recall.")).toEqual([
+      'The claim says "not" and the quoted sentence does not.',
+    ]);
+    expect(warningsFor("Drug X did not reduce mortality.", "Drug X did not reduce mortality in adults.")).toEqual([]);
+  });
+
   it("flags a negation in the quote that the claim does not have", () => {
     expect(warningsFor("Older students improved.", "Older students did not improve.")).toEqual([
       'The quoted sentence says "not" and the claim does not.',
