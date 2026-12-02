@@ -57,6 +57,17 @@ describe("checkEvidence", () => {
     }
   });
 
+  // The qualification ends the sentence, so a quote may stop there and leave out the numeric markers after
+  // it, whether or not another sentence follows.
+  it.each(["", " Further research is needed."])("stops a qualified sentence before its markers, tail %j", (tail) => {
+    const sentence = "Treatment substantially improved memory performance.";
+    const qualified = `${sentence} [but only in mice]`;
+    const source = `${qualified} [1]${tail}`;
+    expect(checkEvidence(qualified, source)).toMatchObject({ ok: true, before: "" });
+    expect(checkEvidence(`${qualified} [1]`, source)).toMatchObject({ ok: true, before: "" });
+    expect(checkEvidence(sentence, source)).toEqual({ ok: false, reason: "not_full_sentence" });
+  });
+
   it.each(["[1]", " [1, 3-5]", "[1][2]"])("accepts trailing numeric markers: %s", (marker) => {
     const sentence = "Treatment improved survival in adult patients.";
     expect(checkEvidence(sentence, sentence + marker)).toMatchObject({ ok: true });

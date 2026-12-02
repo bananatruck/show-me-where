@@ -66,7 +66,6 @@ const ABBREVIATIONS = new Set([
 // Bracketed prose may qualify the finding and must remain part of the sentence.
 const MARKER_INNER = String.raw`\d+(?:\s*[-\u2013]\s*\d+)?(?:\s*,\s*\d+(?:\s*[-\u2013]\s*\d+)?)*`;
 const MARKER_RUN = new RegExp(String.raw`^(?:\s*\[${MARKER_INNER}\])*`);
-const MARKER_TAIL = new RegExp(String.raw`[.!?]["')\u201D\u2019]*(?:\s*\[${MARKER_INNER}\])*$`);
 // Bracketed prose after a stop, with or without a space before it, as in "It rose. [but only in mice]".
 const BRACKET_GROUP = /^\s*\[[^\]\n]*\][.!?]?["')\u201D\u2019]*/;
 
@@ -143,6 +142,9 @@ export function sentenceSpans(text: string): SentenceSpan[] {
   for (const [pStart, pEnd] of paragraphs) {
     let start = pStart;
     let i = pStart;
+    // The stop and end of the latest sentence ending scanned since `start`, so that the paragraph's final
+    // sentence gets the same stop as any other sentence, after a qualification and before its markers.
+    let pending: { stop: number; end: number } | null = null;
     while (i < pEnd) {
       const ch = text[i];
       if (ch === "." || ch === "!" || ch === "?") {
@@ -167,6 +169,9 @@ export function sentenceSpans(text: string): SentenceSpan[] {
           const span = trimmedSpan(text, start, stop, end);
           if (span) spans.push(span);
           start = end;
+          pending = null;
+        } else {
+          pending = { stop, end };
         }
         i = end;
       } else {
@@ -175,11 +180,9 @@ export function sentenceSpans(text: string): SentenceSpan[] {
     }
     const last = trimmedSpan(text, start, pEnd, pEnd);
     if (last) {
-      // A final sentence keeps its own stop when it ends in punctuation and markers.
-      const tail = MARKER_TAIL.exec(text.slice(last.start, last.end));
-      if (tail) {
-        const punct = /^[.!?]["')\u201D\u2019]*/.exec(tail[0])?.[0].length ?? 0;
-        last.stop = last.start + tail.index + punct;
+      // A final sentence keeps its own stop when nothing but whitespace follows its last ending.
+      if (pending !== null && /^\s*$/.test(text.slice(pending.end, pEnd))) {
+        last.stop = Math.min(Math.max(pending.stop, last.start), last.end);
       }
       spans.push(last);
     }
