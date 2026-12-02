@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseAuthorYearReferences } from "./authorYear";
-import { extractClaims, parseMarkers, splitSentences } from "./claims";
+import { extractClaims, parseMarkers, sentenceSpans, splitSentences } from "./claims";
 import type { Reference } from "./types";
 
 describe("splitSentences", () => {
@@ -39,6 +39,74 @@ describe("splitSentences", () => {
       "See below.",
       "[Table 1] shows the data.",
     ]);
+  });
+
+  it.each([
+    ["It rose. [but only in mice] Then it fell.", ["It rose. [but only in mice]", "Then it fell."]],
+    ["It rose.[but only in mice] Then it fell.", ["It rose.[but only in mice]", "Then it fell."]],
+    ["It rose. [but only in mice]", ["It rose. [but only in mice]"]],
+    ["It rose. [but only in mice] [2] Then it fell.", ["It rose. [but only in mice] [2]", "Then it fell."]],
+    ["See below. [Table 1] shows the data.", ["See below.", "[Table 1] shows the data."]],
+    ["It rose. [but only in mice] COVID-19 cases fell.", ["It rose. [but only in mice]", "COVID-19 cases fell."]],
+    ["It rose. [Table 1] Then it fell.", ["It rose. [Table 1]", "Then it fell."]],
+    [
+      "Mortality decreased. [Table 1] COVID-19 cases declined.",
+      ["Mortality decreased.", "[Table 1] COVID-19 cases declined."],
+    ],
+    ["It rose. [Table 1] mRNA levels fell.", ["It rose.", "[Table 1] mRNA levels fell."]],
+    ["It rose. [Table 1] 40 patients died.", ["It rose.", "[Table 1] 40 patients died."]],
+  ])("keeps a bracketed qualification with the sentence before it: %j", (text, sentences) => {
+    expect(splitSentences(text)).toEqual(sentences);
+  });
+
+  // Full texts are split before they are cut to length, so an unclosed bracket after every sentence must not
+  // make each sentence ending scan the rest of the paragraph. Before searches for the closing bracket were
+  // reused, this input took several seconds; a linear scan takes a few milliseconds.
+  it.each(["It rose. [but", "It rose.[but"])("splits a long paragraph of unclosed brackets quickly: %j", (unit) => {
+    const text = unit.repeat(40000);
+    const started = performance.now();
+    const spans = sentenceSpans(text);
+    expect(performance.now() - started).toBeLessThan(1500);
+    expect(spans.length).toBeGreaterThan(0);
+  });
+
+  // Many sentence endings can open brackets that all close at the same "]"; what follows that "]" must be
+  // read once, not once for every ending.
+  it.each([
+    ["a long word", "] " + "b".repeat(300000)],
+    ["a long run of spaces", "]" + " ".repeat(300000) + "b"],
+    ["a long run of quotes", "]" + "'".repeat(300000) + " b"],
+  ])("splits brackets that share one closing bracket quickly, followed by %s", (_, close) => {
+    const text = "It rose. [but".repeat(20000) + close;
+    const started = performance.now();
+    const spans = sentenceSpans(text);
+    expect(performance.now() - started).toBeLessThan(1500);
+    expect(spans.length).toBeGreaterThan(0);
+  });
+
+  // A run of abbreviations or initials never ends the sentence, so checking each full stop must read only
+  // the word before it, not the whole sentence so far.
+  it.each(["Dr. Smith ", "J. A "])("splits a long run of abbreviations quickly: %j", (unit) => {
+    const text = unit.repeat(20000);
+    const started = performance.now();
+    const spans = sentenceSpans(text);
+    expect(performance.now() - started).toBeLessThan(1500);
+    expect(spans).toHaveLength(1);
+  });
+
+  // With a limit the splitter may stop reading early, but it must give exactly the sentences of the whole
+  // text that end within the limit.
+  it.each([
+    "One is here. Two is here! Three? Four.",
+    "It rose. [but only in mice] [2] Then it fell.   \n\n  Next paragraph [1].  ",
+    "Mortality decreased. [Table 1] COVID-19 cases declined.\n\n\nSmith et al. Found it, e.g. In mice.",
+    "A heading\n\nThe text.   ",
+    "No stop at all   ",
+  ])("gives the same sentences up to any limit: %j", (text) => {
+    const all = sentenceSpans(text);
+    for (let until = 0; until <= text.length + 1; until += 1) {
+      expect(sentenceSpans(text, until)).toEqual(all.filter((span) => span.end <= until));
+    }
   });
 
   it("always splits at a blank line", () => {
@@ -98,6 +166,33 @@ function numericRefs(numbers: number[]): Reference[] {
 }
 
 describe("extractClaims", () => {
+  it.each([
+    ["only in mice; Smith, 2020", "only in mice"],
+    ["Smith, 2020; only in mice", "only in mice"],
+    ["only in mice; Smith, 2020; not in adults", "only in mice; not in adults"],
+    ["Smith, 2020; Jones, 2021; only in mice", "only in mice"],
+    ["only in mice; Smith, 2020; Jones, 2021", "only in mice"],
+  ])("preserves qualifications in mixed citation parentheses: %s", (parenthesis, kept) => {
+    const references = parseAuthorYearReferences(
+      "Smith, J. (2020). First study.\nJones, J. (2021). Second study.",
+    );
+    const { claims } = extractClaims(`Memory improved (${parenthesis}).`, "author_year", references);
+    expect(claims[0]?.text).toBe(`Memory improved (${kept}).`);
+    expect(claims[0]?.refs).toEqual(parenthesis.includes("Jones") ? [1, 2] : [1]);
+  });
+
+  it("checks every year in a narrative citation against the whole sentence", () => {
+    const references = parseAuthorYearReferences(
+      "Smith, J. (2020). First study.\nSmith, J. (2021). Second study.",
+    );
+    const sentence = "Smith (2020, 2021) found an improvement.";
+    expect(extractClaims(sentence, "author_year", references)).toEqual({
+      claims: [{ id: "c1", text: sentence, sentence, refs: [1, 2], unresolved: [] }],
+      uncited: [],
+      unresolved: [],
+    });
+  });
+
   it("returns cited sentences as claims and lists uncited ones", () => {
     const body =
       "Sleep improves memory [1]. This matters for students. Naps help too [2, 3].";

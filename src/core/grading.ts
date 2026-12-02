@@ -95,8 +95,16 @@ function isModelGrade(value: unknown): value is ModelGrade {
 
 /** The JSON text inside a reply: a fenced block if there is one, else the outermost braces. */
 function jsonText(raw: string): string | null {
-  const fenced = /```(?:json)?\s*([\s\S]*?)\s*```/i.exec(raw);
-  if (fenced?.[1] !== undefined) return fenced[1];
+  // The first fence, an optional "json" label, and everything up to the next fence, trimmed. Found with
+  // plain searches: a pattern with whitespace on both sides of a lazy group backtracks over every split of
+  // a long whitespace run when the fence is never closed.
+  const open = raw.indexOf("```");
+  if (open !== -1) {
+    let from = open + 3;
+    if (raw.slice(from, from + 4).toLowerCase() === "json") from += 4;
+    const close = raw.indexOf("```", from);
+    if (close !== -1) return raw.slice(from, close).trim();
+  }
   const first = raw.indexOf("{");
   const last = raw.lastIndexOf("}");
   return first !== -1 && last > first ? raw.slice(first, last + 1) : null;
@@ -129,8 +137,12 @@ const MAX_REASON = 280;
 // A link with a scheme or "www.", or a bare domain such as "evil.example/path".
 // Dotted abbreviations ("e.g.", "U.S.") and numbers ("7.1") do not match,
 // because a domain needs a final label of two or more letters.
+// A domain is not tried from a position right after a label and "." or "-", unless that label follows
+// "_" (where no word boundary lets a match start): a start at that label already tried every later "."
+// boundary of the run, furthest first, so the later start cannot match, and trying it made a long run
+// such as "a.a.a." quadratic.
 const LINK =
-  /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}\b(?:\/\S*)?/gi;
+  /\b(?:https?:\/\/|www\.)\S+|\b(?<!(?:^|[^a-z0-9_])[a-z0-9]+(?:\.|-+))[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}\b(?:\/\S*)?/gi;
 
 /** Model text is shown as its own words: links removed, length capped. */
 export function sanitizeReason(reason: string): string {

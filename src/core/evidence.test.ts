@@ -1,5 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { sentenceSpans } from "./claims";
 import { MIN_EVIDENCE_LENGTH, checkEvidence, normalizeForMatch } from "./evidence";
+
+// The real splitter, watched so a test can tell whether the source was split at all.
+vi.mock("./claims", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./claims")>();
+  return { ...actual, sentenceSpans: vi.fn(actual.sentenceSpans) };
+});
 
 const SOURCE =
   "Participants slept 7.1 hours on average. Sleep \u201Cquality\u201D improved by 12% in the intervention group \u2013 but not in controls.\nThe effect faded after six weeks.";
@@ -37,6 +44,108 @@ describe("normalizeForMatch", () => {
 });
 
 describe("checkEvidence", () => {
+  // A bracketed qualification after a sentence's stop, with or without a space, belongs to that sentence:
+  // a quote must include it. A genuine following sentence stays a sentence of its own.
+  it.each([
+    ["", ""],
+    ["", " Further research is needed."],
+    [" ", ""],
+    [" ", " Further research is needed."],
+  ])("keeps bracketed qualifications in evidence: separator %j, tail %j", (separator, tail) => {
+    const sentence = "The treatment substantially improved memory performance in the study population.";
+    const qualified = `${sentence}${separator}[but only in mice]`;
+    const source = qualified + tail;
+    expect(checkEvidence(sentence, source)).toEqual({ ok: false, reason: "not_full_sentence" });
+    expect(checkEvidence(qualified, source)).toMatchObject({ ok: true, before: "" });
+    const prior = "The experiment measured memory performance.";
+    expect(checkEvidence(prior, `${prior} ${source}`)).toMatchObject({ ok: true, after: qualified });
+    if (tail) {
+      expect(checkEvidence(tail.trim(), source)).toMatchObject({ ok: true, before: qualified });
+    }
+  });
+
+  // The qualification ends the sentence, so a quote may stop there and leave out the numeric markers after
+  // it, whether or not another sentence follows.
+  it.each(["", " Further research is needed."])("stops a qualified sentence before its markers, tail %j", (tail) => {
+    const sentence = "Treatment substantially improved memory performance.";
+    const qualified = `${sentence} [but only in mice]`;
+    const source = `${qualified} [1]${tail}`;
+    expect(checkEvidence(qualified, source)).toMatchObject({ ok: true, before: "" });
+    expect(checkEvidence(`${qualified} [1]`, source)).toMatchObject({ ok: true, before: "" });
+    expect(checkEvidence(sentence, source)).toEqual({ ok: false, reason: "not_full_sentence" });
+  });
+
+  // A bracket followed by a word that is capitalised anywhere, such as an acronym, can open a sentence of
+  // its own, so it does not qualify the sentence before it.
+  it("lets a bracket open the next sentence when an acronym follows it", () => {
+    const first = "Mortality decreased in all treated groups.";
+    const second = "[Table 1] COVID-19 cases declined in every region.";
+    const source = `${first} ${second}`;
+    expect(checkEvidence(first, source)).toMatchObject({ ok: true, after: second });
+    expect(checkEvidence(second, source)).toMatchObject({ ok: true, before: first });
+    expect(checkEvidence("COVID-19 cases declined in every region.", source)).toEqual({
+      ok: false,
+      reason: "not_full_sentence",
+    });
+  });
+
+  // Every occurrence of a quote that is not a whole sentence is rejected in turn, so matching an occurrence
+  // to sentence boundaries must not search the whole sentence list again each time.
+  it.each(["treatment improved survival in adults.", '"treatment improved survival in adults."'])(
+    "rejects a quote that occurs many times quickly: %s",
+    (quote) => {
+      const source = "Many said treatment improved survival in adults. ".repeat(30000);
+      const started = performance.now();
+      const result = checkEvidence(quote, source);
+      expect(performance.now() - started).toBeLessThan(1500);
+      expect(result).toEqual({ ok: false, reason: "not_full_sentence" });
+    },
+  );
+
+  // A reply controls the quote, so a quote too short to pass must be rejected before any work on the source.
+  it.each([
+    "short",
+    '"short"',
+    '"' + "a".repeat(MIN_EVIDENCE_LENGTH - 3) + '"',
+    // Long enough only with its quotation marks, which the length check ignores.
+    '"' + "a".repeat(MIN_EVIDENCE_LENGTH - 2) + '"',
+  ])(
+    "rejects a too-short quote without splitting the source: %s",
+    (quote) => {
+      vi.mocked(sentenceSpans).mockClear();
+      expect(checkEvidence(quote, "A long source sentence that is never read. ".repeat(100))).toEqual({
+        ok: false,
+        reason: "too_short",
+      });
+      expect(sentenceSpans).not.toHaveBeenCalled();
+    },
+  );
+
+  // Sentences are split only once a quote is found, so a quote that occurs nowhere costs one search.
+  it.each(["Nothing like this appears in the source.", '"Nothing like this appears in the source."'])(
+    "does not split a source the quote is not in: %s",
+    (quote) => {
+      vi.mocked(sentenceSpans).mockClear();
+      expect(checkEvidence(quote, "A long source sentence about other things. ".repeat(100))).toEqual({
+        ok: false,
+        reason: "not_found",
+      });
+      expect(sentenceSpans).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["[1]", " [1, 3-5]", "[1][2]"])("accepts trailing numeric markers: %s", (marker) => {
+    const sentence = "Treatment improved survival in adult patients.";
+    expect(checkEvidence(sentence, sentence + marker)).toMatchObject({ ok: true });
+  });
+
+  it.each(['"', "\u201C"])("preserves source quotation marks: %s", (open) => {
+    const close = open === '"' ? '"' : "\u201D";
+    const quote = `${open}Treatment improved survival in adults.${close}`;
+    expect(checkEvidence(quote, quote)).toEqual({ ok: true, before: "", after: "" });
+    expect(checkEvidence(`"${quote}"`, quote)).toMatchObject({ ok: true });
+  });
+
   it("accepts a whole sentence from the source and gives its neighbours", () => {
     expect(checkEvidence("Participants slept 7.1 hours on average.", SOURCE)).toEqual({
       ok: true,

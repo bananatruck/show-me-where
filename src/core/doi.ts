@@ -1,26 +1,22 @@
 const DOI = /10\.\d{4,9}\/[^\s"<>]+/;
 
-/** Removes punctuation that ends the sentence around a DOI but is not part of it. */
+/**
+ * Removes punctuation that ends the sentence around a DOI but is not part of it. Bracket counts are taken
+ * once and updated as characters are removed, so a long run of trailing brackets stays linear.
+ */
 function trimDoi(doi: string): string {
-  let out = doi;
+  let end = doi.length;
+  const counts: Record<string, number> = { "(": 0, ")": 0, "[": 0, "]": 0 };
+  for (const ch of doi) if (ch in counts) counts[ch] = (counts[ch] ?? 0) + 1;
   for (;;) {
-    const last = out.at(-1);
-    if (last === undefined) return out;
-    if (".,;:".includes(last)) {
-      out = out.slice(0, -1);
-      continue;
-    }
+    const last = doi[end - 1];
+    if (last === undefined) return "";
     const pair = last === ")" ? "(" : last === "]" ? "[" : null;
-    if (pair && count(out, last) > count(out, pair)) {
-      out = out.slice(0, -1);
-      continue;
-    }
-    return out;
+    const unpaired = pair !== null && (counts[last] ?? 0) > (counts[pair] ?? 0);
+    if (!".,;:".includes(last) && !unpaired) return doi.slice(0, end);
+    if (last in counts) counts[last] = (counts[last] ?? 0) - 1;
+    end -= 1;
   }
-}
-
-function count(text: string, ch: string): number {
-  return text.split(ch).length - 1;
 }
 
 /** Finds a DOI written bare, after "doi:", or inside a doi.org link. */

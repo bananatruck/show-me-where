@@ -159,7 +159,7 @@ export async function fetchFullTextByDoi(
     // Split the original text, never a cut prefix whose last fragment would
     // look like a whole sentence after losing its trailing qualification.
     const end = boundary === -1
-      ? sentenceSpans(text).filter((span) => span.end <= MAX_FULL_TEXT_CHARS).at(-1)?.end
+      ? sentenceSpans(text, MAX_FULL_TEXT_CHARS).at(-1)?.end
       : boundary;
     if (end === undefined || end === 0) {
       return { status: "unreachable", reason: "Europe PMC full text has no complete sentence within the length limit." };
