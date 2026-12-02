@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseAuthorYearReferences } from "./authorYear";
-import { extractClaims, parseMarkers, splitSentences } from "./claims";
+import { extractClaims, parseMarkers, sentenceSpans, splitSentences } from "./claims";
 import type { Reference } from "./types";
 
 describe("splitSentences", () => {
@@ -57,6 +57,17 @@ describe("splitSentences", () => {
     ["It rose. [Table 1] 40 patients died.", ["It rose.", "[Table 1] 40 patients died."]],
   ])("keeps a bracketed qualification with the sentence before it: %j", (text, sentences) => {
     expect(splitSentences(text)).toEqual(sentences);
+  });
+
+  // Full texts are split before they are cut to length, so an unclosed bracket after every sentence must not
+  // make each sentence ending scan the rest of the paragraph. Before the bracket ends were indexed once,
+  // this input took several seconds; a linear scan takes a few milliseconds.
+  it.each(["It rose. [but", "It rose.[but"])("splits a long paragraph of unclosed brackets quickly: %j", (unit) => {
+    const text = unit.repeat(40000);
+    const started = performance.now();
+    const spans = sentenceSpans(text);
+    expect(performance.now() - started).toBeLessThan(1500);
+    expect(spans.length).toBeGreaterThan(0);
   });
 
   it("always splits at a blank line", () => {

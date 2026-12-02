@@ -66,8 +66,21 @@ const ABBREVIATIONS = new Set([
 // Bracketed prose may qualify the finding and must remain part of the sentence.
 const MARKER_INNER = String.raw`\d+(?:\s*[-\u2013]\s*\d+)?(?:\s*,\s*\d+(?:\s*[-\u2013]\s*\d+)?)*`;
 const MARKER_RUN = new RegExp(String.raw`^(?:\s*\[${MARKER_INNER}\])*`);
-// Bracketed prose after a stop, with or without a space before it, as in "It rose. [but only in mice]".
-const BRACKET_GROUP = /^\s*\[[^\]\n]*\][.!?]?["')\u201D\u2019]*/;
+// What may follow the "]" of bracketed prose after a stop, as in "It rose. [but only in mice]."
+const BRACKET_CLOSE = /\][.!?]?["')\u201D\u2019]*/y;
+
+/**
+ * For each position, the index of the first "]" or line break at or after it (the text's length if none),
+ * built in one pass so that finding where a bracket closes never rescans the rest of the paragraph.
+ */
+function bracketStops(text: string): Int32Array {
+  const stops = new Int32Array(text.length + 1);
+  stops[text.length] = text.length;
+  for (let i = text.length - 1; i >= 0; i -= 1) {
+    stops[i] = text[i] === "]" || text[i] === "\n" ? i : (stops[i + 1] ?? text.length);
+  }
+  return stops;
+}
 
 /**
  * The end of a bracketed qualification that starts at `from`, or null. Bracketed prose belongs to the
@@ -82,15 +95,24 @@ const BRACKET_GROUP = /^\s*\[[^\]\n]*\][.!?]?["')\u201D\u2019]*/;
  * Proper nouns cannot be told apart from ordinary capitalised words here, so "[Table 1] Smith found"
  * keeps the bracket with the sentence before it.
  */
-function qualificationEnd(text: string, from: number, pEnd: number): number | null {
-  const group = BRACKET_GROUP.exec(text.slice(from, pEnd));
-  if (!group) return null;
-  const after = from + group[0].length;
+function qualificationEnd(
+  text: string,
+  stops: Int32Array,
+  from: number,
+  pEnd: number,
+): number | null {
+  let open = from;
+  while (open < pEnd && /\s/.test(text[open] ?? "")) open += 1;
+  if (text[open] !== "[") return null;
+  const close = stops[open + 1] ?? text.length;
+  if (close >= pEnd || text[close] !== "]") return null;
+  BRACKET_CLOSE.lastIndex = close;
+  const after = close + (BRACKET_CLOSE.exec(text)?.[0].length ?? 1);
   const rest = text.slice(after, pEnd);
   if (/^\s*$/.test(rest)) return after;
   const next = /^\s+(\S+)/.exec(rest)?.[1];
   if (next === undefined || !startsASentence(next)) return null;
-  const opensASentence = /^\s*\[["'(\u201C\u2018]*[\p{Lu}\p{N}]/u.test(group[0]);
+  const opensASentence = /^["'(\u201C\u2018]*[\p{Lu}\p{N}]/u.test(text.slice(open + 1, close));
   return opensASentence && capitalisedAnywhere(next) ? null : after;
 }
 
@@ -148,6 +170,7 @@ function trimmedSpan(text: string, start: number, stop: number, end: number): Se
  */
 export function sentenceSpans(text: string): SentenceSpan[] {
   const spans: SentenceSpan[] = [];
+  const stops = bracketStops(text);
   const paragraphs: [number, number][] = [];
   let from = 0;
   for (const sep of text.matchAll(/\n\s*\n/g)) {
@@ -170,7 +193,7 @@ export function sentenceSpans(text: string): SentenceSpan[] {
         let end = stop + (MARKER_RUN.exec(text.slice(stop, pEnd))?.[0].length ?? 0);
         // A bracketed qualification is part of the sentence, so the sentence stops after it; numeric
         // markers may still follow.
-        const qualified = qualificationEnd(text, end, pEnd);
+        const qualified = qualificationEnd(text, stops, end, pEnd);
         if (qualified !== null) {
           stop = qualified;
           end = qualified + (MARKER_RUN.exec(text.slice(qualified, pEnd))?.[0].length ?? 0);
