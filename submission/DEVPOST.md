@@ -77,8 +77,8 @@ typescript, react, vite, vitest, openrouter, europe-pmc, openalex, github-action
 
 ## Try it out
 
-- Live demo: <GitHub Pages URL, once deployed>
-- Source code: <GitHub repository URL>
+- Live demo: https://bananatruck.github.io/show-me-where/
+- Source code: https://github.com/bananatruck/show-me-where
 
 ## Screenshots to upload
 
