@@ -240,7 +240,11 @@ function trimmedSpan(text: string, start: number, stop: number, end: number): Se
  * A blank line always ends a sentence.
  *
  * With `until`, only the sentences that end at or before it are returned, exactly as in the result for
- * the whole text, and little of the text after it is read.
+ * the whole text. Splitting stops at the first character at or after `until` that is not whitespace, but the
+ * text after `until` is still read in two ways, each once and in linear time: the search for the blank
+ * line that ends the paragraph containing `until` runs to that blank line or the end of the text,
+ * because a sentence's end depends on where its paragraph ends; and deciding a sentence ending just
+ * before `until` reads the quotes, markers, bracket and word that follow it.
  */
 export function sentenceSpans(text: string, until = Number.POSITIVE_INFINITY): SentenceSpan[] {
   const spans: SentenceSpan[] = [];
