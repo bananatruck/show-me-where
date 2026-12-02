@@ -71,7 +71,7 @@ A closing panel says what the app checked, what it did not check, which model an
 ## Citation styles
 
 Two styles are parsed, chosen by the reference list.
-Numeric: in-text markers such as `[1]`, `[1, 3]` or `[2-4]`, and reference entries that start with their number in brackets.
+Numeric: in-text markers such as `[1]`, `[1, 3]` or `[2-4]`, and reference entries that start with their number in brackets, or a list numbered `1.`, `2.` (or `1)`, `2)`) from its first line, where a line starts the next entry only when it carries the next number.
 Author-year (APA): parenthetical citations such as `(Smith, 2020)`, `(Smith & Jones, 2020)`, `(Lee et al., 2019a, p. 4; Smith and Jones, 2020)`, `(see Smith, 2020)`, `(Lee et al., 2019a, 2019b)` and `(Organisation, n.d.)`, and narrative citations such as `Smith and Jones (2020) found`.
 APA reference entries start with the authors and then the year in parentheses; wrapped lines are joined.
 An in-text citation resolves only when exactly one reference matches the first author's surname (ignoring case and accents), the year, and the second author when one is given; anything else is reported as unmatched.

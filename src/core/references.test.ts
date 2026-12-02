@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { analyzeText } from "./pipeline";
 import { extractDoi, parseNumericReferences, parseReferences, splitDocument } from "./references";
 
 describe("splitDocument", () => {
@@ -105,6 +106,29 @@ describe("parseNumericReferences", () => {
 describe("parseReferences", () => {
   it("detects numeric style from a bracketed entry", () => {
     expect(parseReferences("[1] A. Paper.").style).toBe("numeric");
+  });
+
+  it("detects numeric style from a list numbered 1., 2. or 1), 2)", () => {
+    const { style, references } = parseReferences(
+      "1. Smith J. Sleep and memory. J Sleep. doi:10.1000/a\n2) Lee K, Park C. Naps and recall.\n2020. Sleep Rep. 3:4.\n3. Ng P. Caffeine.",
+    );
+    expect(style).toBe("numeric");
+    expect(references.map((r) => [r.number, r.label, r.raw, r.doi])).toEqual([
+      [1, "[1]", "Smith J. Sleep and memory. J Sleep. doi:10.1000/a", "10.1000/a"],
+      // A wrapped line that starts with a year is not entry 2020: entries count up one at a time.
+      [2, "[2]", "Lee K, Park C. Naps and recall. 2020. Sleep Rep. 3:4.", null],
+      [3, "[3]", "Ng P. Caffeine.", null],
+    ]);
+  });
+
+  it("matches bracket citations in the body to a list numbered 1., 2.", () => {
+    const analysis = analyzeText("Sleep helps memory [1]. Naps help too [2].\n\nReferences\n1. Smith J. Sleep.\n2. Lee K. Naps.");
+    expect(analysis.claims.map((c) => c.refs)).toEqual([[1], [2]]);
+    expect(analysis.unresolved).toEqual([]);
+  });
+
+  it("keeps an APA list whose entries are not numbered from 1 as author-year", () => {
+    expect(parseReferences("Smith, J. (2020). A paper.\n2. Not an entry.").style).toBe("author_year");
   });
 
   it("detects author-year style otherwise", () => {
