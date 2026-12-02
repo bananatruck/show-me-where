@@ -1,58 +1,70 @@
-# Demo script: Show Me Where (about 2 minutes 40 seconds)
+# Demo script: Show Me Where (2 minutes 44 seconds)
 
-Record the screen at 1440 wide in the light theme.
-Narrate in your own words; the lines below are a guide, one sentence per line.
-Everything shown in the sample run is a synthetic, hand-written example, and the narration must say so.
-If a real recorded run replaces the sample before recording, change the 0:20 line to name the model and date.
+The submitted video is a silent screen recording with burned-in captions, made on 2026-12-01 from a local production build served under `/show-me-where/` in headless Chromium at 1440 CSS pixels wide, encoded at 1920x1080.
+It shows the app's built-in sample run: the paragraph, the five sources and the model replies are hand-written and synthetic, and no live model call is made.
+No key was available, so live mode is shown but not run.
+The captions below are the exact caption text, with the time each one starts.
+A narrated version can follow the same scenes; the narration must say that the sample is synthetic.
 
-## 0:00 to 0:20, the problem
+## 0:00 Title card
 
-Show the paste screen with the sample paragraph.
-"When I write a lit review, I cite papers I skimmed weeks ago."
-"Numbers drift, hedges disappear, and AI writing tools make it worse."
-"Show Me Where checks each cited sentence against the source, and always shows me the sentence it relied on."
+- 0:00: "This video shows the app's built-in sample run. Its paragraph, sources and model replies are hand-written and synthetic."
 
-## 0:20 to 0:40, the sample run
+## 0:07 Paste step, sample run selected, the yellow synthetic label in view
 
-Point at the label above the text box.
-"This is the sample run. The paragraph, the sources and the model's answers are hand-written to show every outcome, and nothing leaves the browser."
-Click "Find claims".
+- 0:07: "No live model call is made in this video. The yellow note on screen says the same."
+- 0:14: "Step 1: the student pastes a paragraph with citations and its reference list."
 
-## 0:40 to 1:00, claims and sources
+## 0:20 The text box scrolls to the reference list and back
 
-Scroll through step 2.
-"It reads APA citations, including two sources in one bracket and a narrative citation."
-"The uncited sentence is listed, not silently dropped."
-Click "Check claims".
+- 0:20: "The sample uses APA author-year citations, with the reference list under a References heading."
 
-## 1:00 to 1:25, a supported and a partly supported claim
+## 0:27 Hover and click Find claims
 
-Show the first two results.
-"Here is the sentence from the source, highlighted between the sentences around it."
-"The grade says 'in the model's reading', because a real sentence can still be the wrong sentence."
-"The second claim says 18 percent; the source says 8, and the app flags the number without trusting the model."
+- 0:27: "Click Find claims."
 
-## 1:25 to 1:50, the discarded grade
+## 0:30 Step 2: the claims list
 
-Scroll to the third result.
-"Here the model said supported, but its quote is not in the source."
-"The app threw that grade away and says cannot tell."
+- 0:30: "Step 2 lists every cited claim with its sources, including two sources in one bracket and a narrative citation."
+- 0:38: "The sentence with no citation is listed under Not checked, not silently dropped."
 
-## 1:50 to 2:10, sources that disagree, and a missing source
+## 0:45 Step 2: the sources list
 
-Show the caffeine claim, then the last claim.
-"Two sources: one backs the claim and one contradicts it, so the app says sources disagree instead of picking the happy one."
-"The last source has no text, so it is marked not reachable; in a live run I would paste it."
+- 0:45: "Four sample sources have hand-written text. The Fernsby source has none, as a missing source would."
 
-## 2:10 to 2:30, live mode and privacy
+## 0:52 Hover and click Check claims; step 3 appears and the highlights draw
 
-Scroll to the summary panel while the sample results are still visible.
-Point at the services list, which reads "None" for the sample.
-Switch to "Live with your key".
-"In a live run, DOIs go to Europe PMC for open-access full text, then OpenAlex for the abstract, and each claim goes to a free OpenRouter model under my own key."
-"The key is kept only in the page's memory, never stored, and the summary lists every service that was called."
+- 0:52: "Click Check claims. The sample replays its hand-written replies through the same checks a live run uses."
 
-## 2:30 to 2:40, close
+## 0:57 First result
 
-Keep the live-mode privacy note in view.
-"The app checks that every quote is really in the source. Whether it backs the claim is for me to read, and now I know exactly where to look."
+- 0:57: "Supported, in the model's reading. The highlighted sentence was found word for word in the source, shown between its neighbours."
+- 1:06: "The app checks that the quote is really in the source. Whether it backs the claim is the model's reading, and the page says so."
+
+## 1:14 Second and third results
+
+- 1:14: "Partly supported. The claim says 18%, the source says 8%, and the app's own number check flags it."
+- 1:23: "Here the sample reply quotes a sentence that is not in the source. The app discards that grade and says Cannot tell."
+
+## 1:33 The caffeine result
+
+- 1:33: "Two sources: one supports the claim and one does not. The app says Sources disagree instead of picking one."
+
+## 1:44 Last two results and the summary panel
+
+- 1:44: "Blue light: the sample reply itself says Cannot tell, with its reason. Fernsby has no source text, so it is Source not reachable."
+- 1:53: "The summary says what the app checked and what it did not. Model: hand-written replies. Outside services called: none."
+
+## 2:04 Dark theme on, then off
+
+- 2:04: "A dark theme is built in."
+
+## 2:11 Back to the top; switch to Live with your key; no key is entered and nothing is run
+
+- 2:11: "Live with your key: bring your own OpenRouter key. Only free model ids ending in :free are accepted."
+- 2:19: "In a live run, DOIs go to Europe PMC and OpenAlex, and each claim with its source text goes to OpenRouter. The key stays in page memory only."
+- 2:29: "Live mode was not run for this video: no key was available, so nothing here comes from a real model."
+
+## 2:36 End card with the live and repository links
+
+- 2:36: "Every grade comes with the source sentence behind it, or no grade is given."

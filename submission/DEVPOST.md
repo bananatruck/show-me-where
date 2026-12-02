@@ -1,7 +1,7 @@
 # Devpost submission text: Show Me Where
 
 Copy each section into the matching Devpost field.
-Placeholders in angle brackets must be filled in by Kesh before submitting.
+The only placeholder is `https://youtu.be/84WYooD9sKA`, replaced with the video link after upload.
 
 ## Project name
 
@@ -62,14 +62,16 @@ A sample run, labelled on screen as a synthetic hand-written example, shows ever
 - A reference line the parser does not recognise is joined to the entry above it; step 2 shows every source's text so the student can check.
 - Outside services, called only in a live run: Europe PMC (the DOI is sent), OpenAlex (the DOI is sent), and OpenRouter (each claim and its source text are sent, with the student's own key). Free OpenRouter models have rate limits, so a long paragraph can hit them; such calls show as "check failed".
 - The key is kept only in the page's memory, never in browser storage, and is forgotten when the student switches to the sample run or closes the page. There is no server, proxy, account, or analytics of ours.
-- <Fill in after a real run: which model was used for the recorded example and on what date. Until then the sample in the app is a hand-written synthetic example, and the app says so.>
+- No real model run is shown anywhere in this submission. No key was available, so the sample run in the app, the demo video and the screenshots all show a hand-written synthetic example, and the app labels it as synthetic on screen.
+  The live OpenRouter call has been tested only against a recorded HTTP 401 reply and a hand-written reply in the documented shape.
 
 ## How it was built
 
 - TypeScript, React and Vite, built as a static site; Vitest and Testing Library for tests; ESLint and type-checking in GitHub Actions on every push.
 - Europe PMC REST API and OpenAlex API for source text; OpenRouter chat completions API for the model.
 - The highlighter stroke is adapted from Magic UI's MIT-licensed Highlighter component and draws with rough-notation (MIT). Fonts are Atkinson Hyperlegible and Source Serif 4 (SIL OFL), bundled.
-- The project was built by AI coding agents directed by Kesh and reviewed by independent automated reviewers.
+- AI coding agents built this project, directed by Kesh, who chose the idea, the rules it follows and what ships.
+  Tools used on this repository: Fable 5.2 as the planner (briefs, tracking, checking reports, pushing and merging pull requests; it wrote no project code); Claude Opus 5.5 subagents as the lead that wrote the specification and built the app, as fixers for review findings, and for the submission checks, screenshots and demo video; Codex (GPT 6.1 Sol) for fixes to review findings in two review rounds; Antigravity (Gemini 4 Argon) for one adversarial read of the finished build, reading only; CodeRabbit for automated review of every pull request.
 
 ## Built with
 
@@ -77,22 +79,28 @@ typescript, react, vite, vitest, openrouter, europe-pmc, openalex, github-action
 
 ## Try it out
 
-- Live demo: <GitHub Pages URL, once deployed>
-- Source code: <GitHub repository URL>
+- Live demo: https://bananatruck.github.io/show-me-where/
+- Source code: https://github.com/bananatruck/show-me-where
 
 ## Screenshots to upload
 
-From `docs/screenshots/`, in this order:
+Retaken on 2026-12-01 from a local production build of this repository, served under `/show-me-where/` in headless Chromium at 1440 CSS pixels wide (the phone shot at 390), all showing the synthetic sample.
+They are kept with the submission package rather than in this repository; the older images in `docs/screenshots/` show the same screens.
+Upload in this order:
 
-1. `desktop-3-results.jpg`: verified sentences highlighted in context.
-2. `desktop-4-discarded-and-disagree.jpg`: a discarded grade and two sources that disagree.
-3. `desktop-1-paste.jpg`: the paste step with the synthetic sample label.
-4. `desktop-2-claims-and-sources.jpg`: claims, uncited sentences, and sources.
-5. `phone-2-results.jpg`: the results on a phone.
-6. `desktop-6-results-dark.jpg`: the dark theme.
-7. `error-2-no-citations.jpg`: an error that says what to fix.
+1. `1-results-verified-sentences.png`: verified sentences highlighted in context, supported and partly supported.
+2. `2-discarded-grade-and-sources-disagree.png`: a discarded grade and two sources that disagree.
+3. `3-paste-step-with-synthetic-label.png`: the paste step with the synthetic sample label.
+4. `4-claims-and-sources.png`: claims, the uncited sentence, and sources.
+5. `5-not-reachable-and-summary.png`: cannot tell, source not reachable, and the summary panel with no outside services called.
+6. `6-results-on-a-phone.png`: the results on a phone.
+7. `7-results-dark-theme.png`: the dark theme.
+8. `8-live-mode-privacy-note.png`: live mode, with the privacy note and the free-model rule, not run.
 
 ## Video
 
-Script: `submission/DEMO-SCRIPT.md`.
-Video link: <YouTube or Vimeo URL after recording>
+A silent screen recording with captions, 2 minutes 44 seconds, of the built-in sample run in a local production build.
+It shows the app's built-in sample run, whose paragraph, sources and model replies are hand-written and synthetic, not a live model call.
+The captions say so at the start and again when live mode is shown.
+Script and captions: `submission/DEMO-SCRIPT.md`.
+Video link: https://youtu.be/84WYooD9sKA

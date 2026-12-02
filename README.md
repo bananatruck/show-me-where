@@ -13,7 +13,7 @@ The full design is in [SPEC.md](SPEC.md), and the submission text is in [submiss
 - The sample run works end to end with no key, and is labelled on screen as a synthetic, hand-written example.
 - Live mode is built: citation parsing, source fetching from Europe PMC and OpenAlex, the OpenRouter call, and every check.
 - The live model call has been tested only against a recorded HTTP 401 reply and a hand-written reply in the documented response shape. It has not yet run with a real key. Until it has, nothing in this repository claims a real model result.
-- Not yet deployed. `.github/workflows/pages.yml` deploys the static build to GitHub Pages under `/show-me-where/` on every push to `main`, after lint, type-check, tests and build pass.
+- Live at https://bananatruck.github.io/show-me-where/. `.github/workflows/pages.yml` deploys the static build to GitHub Pages under `/show-me-where/` on every push to `main`, after lint, type-check, tests and build pass.
 
 ## Run it
 
@@ -94,7 +94,6 @@ Show Me Where itself is released under the [MIT License](LICENSE).
 Considered and not used:
 
 - React Bits: its licence is "MIT + Commons Clause" and forbids redistributing the components themselves, and this repository is public.
-- Kesh's Forge organisation: a search for matching components returned none that fit.
 - 21st.dev: not used; the one component this design needed came from Magic UI.
 
 ## Screenshots
@@ -102,6 +101,7 @@ Considered and not used:
 All screenshots are from a local build in Chrome, at 1440 or 390 CSS pixels wide, and are in [docs/screenshots](docs/screenshots).
 The sample screens show the synthetic example.
 The live-mode error screens used a placeholder key that is not a real key.
+For the bad-key screen, retaken on 2026-12-01, the browser answered the OpenRouter request with the recorded 401 reply in `src/fixtures/openrouter/unauthorized.recorded.json`, so no request left the machine.
 
 ## How it was built
 

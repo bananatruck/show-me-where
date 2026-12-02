@@ -1,6 +1,6 @@
 # Show Me Where: specification
 
-Product name: Show Me Where (repository directory: claim-check).
+Product name: Show Me Where.
 Built for SLAY HACKS 2026 (https://slayy-hacks.devpost.com/), deadline Dec 7, 2026, 5:00 pm EST.
 
 ## The idea in one sentence
@@ -210,7 +210,8 @@ Unit tests in Vitest, written before the code they test, run in CI on every push
 `pipeline`: the synthetic sample end to end, the whole sentence in every prompt (including sentences a reader would split), mixed support versus disagreement, unreachable sources skipping the model, failed calls as "check failed", and a rejected key stopping the run.
 Component tests render the app and cover the sample run, every step 1 error, the missing key, the `:free` guard, key storage, and the theme switch.
 Manual checks in Chrome at 1440 and 390 CSS pixels wide, in light and dark, are saved under `docs/screenshots/`.
-Before submission, one real run with a free model is recorded and replaces the synthetic sample, and the label changes to say when it was recorded and with which model.
+No key was available before submission, so the submitted app, video and screenshots show the synthetic sample, labelled as such, and no real model run.
+If a real run with a free model is recorded later, it replaces the sample only with a label that says when it was recorded and with which model.
 
 ## Demo script
 
