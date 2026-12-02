@@ -54,18 +54,26 @@ function stripOuterQuotes(quote: string): string {
  */
 export function checkEvidence(quote: string, source: string): EvidenceCheck {
   const normalized = normalizeForMatch(quote);
-  const unchanged = checkNormalizedEvidence(normalized, source);
+  const prepared = prepareSource(source);
+  const unchanged = checkNormalizedEvidence(normalized, prepared);
   if (unchanged.ok) return unchanged;
   // Source quotation marks are evidence too. Only retry without a wrapper
   // after the literal quote fails the same whole-sentence checks.
   const unwrapped = stripOuterQuotes(normalized);
-  return unwrapped === normalized ? unchanged : checkNormalizedEvidence(unwrapped, source);
+  return unwrapped === normalized ? unchanged : checkNormalizedEvidence(unwrapped, prepared);
 }
 
-function checkNormalizedEvidence(q: string, source: string): EvidenceCheck {
-  if (q.length < MIN_EVIDENCE_LENGTH) {
-    return { ok: false, reason: "too_short" };
-  }
+/** A source in match form, with its sentences indexed by where they start and end. */
+interface PreparedSource {
+  text: string;
+  spans: SentenceSpan[];
+  /** The first sentence that starts at each offset. */
+  startsAt: Map<number, number>;
+  /** The first sentence that stops, or ends after its citation markers, at each offset. */
+  endsAt: Map<number, number>;
+}
+
+function prepareSource(source: string): PreparedSource {
   // One match string with single spaces everywhere, the same form as the
   // quote, so a quote may run across a paragraph break. Sentence spans are
   // found per paragraph and shifted into it, so a paragraph break (after a
@@ -74,7 +82,7 @@ function checkNormalizedEvidence(q: string, source: string): EvidenceCheck {
     .split(/\n\s*\n/)
     .map(normalizeForMatch)
     .filter((p) => p !== "");
-  const s = paragraphs.join(" ");
+  const text = paragraphs.join(" ");
   const spans: SentenceSpan[] = [];
   let offset = 0;
   for (const paragraph of paragraphs) {
@@ -83,6 +91,22 @@ function checkNormalizedEvidence(q: string, source: string): EvidenceCheck {
     }
     offset += paragraph.length + 1;
   }
+  // Built once, so each occurrence of a quote is checked in constant time instead of by a search of
+  // every sentence, which made a quote that occurs many times quadratic.
+  const startsAt = new Map<number, number>();
+  const endsAt = new Map<number, number>();
+  spans.forEach((span, k) => {
+    if (!startsAt.has(span.start)) startsAt.set(span.start, k);
+    for (const at of [span.stop, span.end]) if (!endsAt.has(at)) endsAt.set(at, k);
+  });
+  return { text, spans, startsAt, endsAt };
+}
+
+function checkNormalizedEvidence(q: string, source: PreparedSource): EvidenceCheck {
+  if (q.length < MIN_EVIDENCE_LENGTH) {
+    return { ok: false, reason: "too_short" };
+  }
+  const { text: s, spans, startsAt, endsAt } = source;
   const sentence = (k: number) => {
     const span = spans[k];
     return span ? s.slice(span.start, span.end) : "";
@@ -90,12 +114,11 @@ function checkNormalizedEvidence(q: string, source: string): EvidenceCheck {
   let found = false;
   for (let at = s.indexOf(q); at !== -1; at = s.indexOf(q, at + 1)) {
     found = true;
-    const end = at + q.length;
     // The quote must start where a sentence starts and end where a sentence
     // ends (with or without the citation markers after it), using the same
     // abbreviation-aware splitter as the claims, so "e.g." is never a boundary.
-    const first = spans.findIndex((span) => span.start === at);
-    const last = spans.findIndex((span) => span.stop === end || span.end === end);
+    const first = startsAt.get(at) ?? -1;
+    const last = endsAt.get(at + q.length) ?? -1;
     if (first !== -1 && last >= first) {
       return { ok: true, before: sentence(first - 1), after: sentence(last + 1) };
     }

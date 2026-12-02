@@ -82,6 +82,19 @@ describe("checkEvidence", () => {
     });
   });
 
+  // Every occurrence of a quote that is not a whole sentence is rejected in turn, so matching an occurrence
+  // to sentence boundaries must not search the whole sentence list again each time.
+  it.each(["treatment improved survival in adults.", '"treatment improved survival in adults."'])(
+    "rejects a quote that occurs many times quickly: %s",
+    (quote) => {
+      const source = "Many said treatment improved survival in adults. ".repeat(30000);
+      const started = performance.now();
+      const result = checkEvidence(quote, source);
+      expect(performance.now() - started).toBeLessThan(1500);
+      expect(result).toEqual({ ok: false, reason: "not_full_sentence" });
+    },
+  );
+
   it.each(["[1]", " [1, 3-5]", "[1][2]"])("accepts trailing numeric markers: %s", (marker) => {
     const sentence = "Treatment improved survival in adult patients.";
     expect(checkEvidence(sentence, sentence + marker)).toMatchObject({ ok: true });
