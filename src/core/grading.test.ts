@@ -18,6 +18,36 @@ function reply(grade: string, evidence: string, reason = "Short reason."): strin
   return JSON.stringify({ grade, evidence, reason });
 }
 
+describe("sanitizeReason on long input", () => {
+  // The link pattern before it skipped starts inside a dotted or hyphenated run, kept here to show that
+  // skipping them changes no result.
+  const PREVIOUS_LINK =
+    /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}\b(?:\/\S*)?/gi;
+
+  it("removes the same links as the previous pattern on random text", () => {
+    const alphabet = ["a", "b", "Z", "1", ".", "-", "--", "..", "_", "\u00E9", "/", " ", "w", "co", "http://", "www."];
+    let seed = 7;
+    const random = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    for (let n = 0; n < 20000; n += 1) {
+      let text = "";
+      const length = 1 + Math.floor(random() * 30);
+      for (let k = 0; k < length; k += 1) text += alphabet[Math.floor(random() * alphabet.length)];
+      const expected = text.replace(PREVIOUS_LINK, "[link removed]").slice(0, 280).trim();
+      expect(sanitizeReason(text), text).toBe(expected);
+    }
+  });
+
+  // Every start inside a long dotted or hyphenated run used to scan to the end of the run.
+  it.each(["a.", "a-", "a--", "ab-c.", "_a."])("handles a long run of %j quickly", (unit) => {
+    const started = performance.now();
+    sanitizeReason(unit.repeat(30000));
+    expect(performance.now() - started).toBeLessThan(1500);
+  });
+});
+
 describe("parseModelReply", () => {
   it.each([
     ["an upper-case label", "```JSON\n" + reply("supported", "x") + "\n```"],

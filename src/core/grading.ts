@@ -137,8 +137,12 @@ const MAX_REASON = 280;
 // A link with a scheme or "www.", or a bare domain such as "evil.example/path".
 // Dotted abbreviations ("e.g.", "U.S.") and numbers ("7.1") do not match,
 // because a domain needs a final label of two or more letters.
+// A domain is not tried from a position right after a label and "." or "-", unless that label follows
+// "_" (where no word boundary lets a match start): a start at that label already tried every later "."
+// boundary of the run, furthest first, so the later start cannot match, and trying it made a long run
+// such as "a.a.a." quadratic.
 const LINK =
-  /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}\b(?:\/\S*)?/gi;
+  /\b(?:https?:\/\/|www\.)\S+|\b(?<!(?:^|[^a-z0-9_])[a-z0-9]+(?:\.|-+))[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}\b(?:\/\S*)?/gi;
 
 /** Model text is shown as its own words: links removed, length capped. */
 export function sanitizeReason(reason: string): string {
