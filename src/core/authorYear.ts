@@ -13,8 +13,10 @@ export interface Citation {
 const YEAR = String.raw`(?:\d{4}[a-z]?|n\.d\.)`;
 const YEAR_ONLY = new RegExp(`^${YEAR}$`);
 // Authors, an optional "(Ed.)" or "(Eds.)" marker, then "(year)" or a full date "(2020, May 14)".
+// The authors end on a character that is neither a space nor "(", as the shortest match did anyway;
+// without that, the lazy match read the whitespace after it again from every position in a long run.
 const ENTRY_START = new RegExp(
-  String.raw`^(\S[^(]*?)(?:\s*\((?:Eds?|Trans|Comp)\.?\)\.?)?\s*\(\s*(${YEAR})(?:,\s*[^)]*)?\s*\)`,
+  String.raw`^(\S(?:[^(]*?[^(\s])?)(?:\s*\((?:Eds?|Trans|Comp)\.?\)\.?)?\s*\(\s*(${YEAR})(?:,\s*[^)]*)?\s*\)`,
 );
 const INITIALS = /^(?:\p{Lu}\.(?:\s*-?\s*\p{Lu}\.)*|Jr\.?|Sr\.?|\.\.\.|\u2026)$/u;
 /** Lowercase surname particles, as in "van der Berg" or "de la Cruz". */

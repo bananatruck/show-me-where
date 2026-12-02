@@ -36,6 +36,20 @@ describe("surnamesOf", () => {
 describe("parseAuthorYearReferences", () => {
   const refs = parseAuthorYearReferences(LIST);
 
+  // The author part of an entry is matched lazily up to "(year)", so a long run of whitespace in a line
+  // must be read once, not once for every character before it.
+  it("reads a line with a long run of whitespace quickly", () => {
+    const started = performance.now();
+    const parsed = parseAuthorYearReferences("Smith, J." + " ".repeat(100000) + "Title without a year.");
+    expect(performance.now() - started).toBeLessThan(1500);
+    expect(parsed).toEqual([]);
+  });
+
+  it("still reads an entry whose year follows a long run of whitespace", () => {
+    const parsed = parseAuthorYearReferences("Smith, J." + " ".repeat(50) + "(2020). Title.");
+    expect(parsed.map((r) => [r.authors, r.year])).toEqual([[["Smith"], "2020"]]);
+  });
+
   it("finds one entry per author-and-year line, joining wrapped lines", () => {
     expect(refs.map((r) => r.number)).toEqual([1, 2, 3, 4, 5]);
     expect(refs[1]?.raw).toBe(
