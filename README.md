@@ -13,7 +13,7 @@ The full design is in [SPEC.md](SPEC.md), and the submission text is in [submiss
 - The sample run works end to end with no key, and is labelled on screen as a synthetic, hand-written example.
 - Live mode is built: citation parsing, source fetching from Europe PMC and OpenAlex, the OpenRouter call, and every check.
 - The live model call has been tested only against a recorded HTTP 401 reply and a hand-written reply in the documented response shape. It has not yet run with a real key. Until it has, nothing in this repository claims a real model result.
-- Not yet deployed. `.github/workflows/pages.yml` deploys the static build to GitHub Pages under `/show-me-where/` on every push to `main`, after lint, type-check, tests and build pass.
+- Live at https://bananatruck.github.io/show-me-where/. `.github/workflows/pages.yml` deploys the static build to GitHub Pages under `/show-me-where/` on every push to `main`, after lint, type-check, tests and build pass.
 
 ## Run it
 
