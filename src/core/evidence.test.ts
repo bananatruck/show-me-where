@@ -121,6 +121,19 @@ describe("checkEvidence", () => {
     },
   );
 
+  // Sentences are split only once a quote is found, so a quote that occurs nowhere costs one search.
+  it.each(["Nothing like this appears in the source.", '"Nothing like this appears in the source."'])(
+    "does not split a source the quote is not in: %s",
+    (quote) => {
+      vi.mocked(sentenceSpans).mockClear();
+      expect(checkEvidence(quote, "A long source sentence about other things. ".repeat(100))).toEqual({
+        ok: false,
+        reason: "not_found",
+      });
+      expect(sentenceSpans).not.toHaveBeenCalled();
+    },
+  );
+
   it.each(["[1]", " [1, 3-5]", "[1][2]"])("accepts trailing numeric markers: %s", (marker) => {
     const sentence = "Treatment improved survival in adult patients.";
     expect(checkEvidence(sentence, sentence + marker)).toMatchObject({ ok: true });

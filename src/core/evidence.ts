@@ -67,14 +67,19 @@ export function checkEvidence(quote: string, source: string): EvidenceCheck {
   return unwrapped === normalized ? unchanged : checkNormalizedEvidence(unwrapped, prepared);
 }
 
-/** A source in match form, with its sentences indexed by where they start and end. */
-interface PreparedSource {
-  text: string;
+/** A source's sentences, indexed by where they start and end. */
+interface SentenceIndex {
   spans: SentenceSpan[];
   /** The first sentence that starts at each offset. */
   startsAt: Map<number, number>;
   /** The first sentence that stops, or ends after its citation markers, at each offset. */
   endsAt: Map<number, number>;
+}
+
+/** A source in match form; its sentences are split and indexed only once a quote is found in it. */
+interface PreparedSource {
+  text: string;
+  sentences: () => SentenceIndex;
 }
 
 function prepareSource(source: string): PreparedSource {
@@ -87,35 +92,42 @@ function prepareSource(source: string): PreparedSource {
     .map(normalizeForMatch)
     .filter((p) => p !== "");
   const text = paragraphs.join(" ");
-  const spans: SentenceSpan[] = [];
-  let offset = 0;
-  for (const paragraph of paragraphs) {
-    for (const span of sentenceSpans(paragraph)) {
-      spans.push({ start: span.start + offset, stop: span.stop + offset, end: span.end + offset });
+  let index: SentenceIndex | null = null;
+  const sentences = (): SentenceIndex => {
+    if (index !== null) return index;
+    const spans: SentenceSpan[] = [];
+    let offset = 0;
+    for (const paragraph of paragraphs) {
+      for (const span of sentenceSpans(paragraph)) {
+        spans.push({ start: span.start + offset, stop: span.stop + offset, end: span.end + offset });
+      }
+      offset += paragraph.length + 1;
     }
-    offset += paragraph.length + 1;
-  }
-  // Built once, so each occurrence of a quote is checked in constant time instead of by a search of
-  // every sentence, which made a quote that occurs many times quadratic.
-  const startsAt = new Map<number, number>();
-  const endsAt = new Map<number, number>();
-  spans.forEach((span, k) => {
-    if (!startsAt.has(span.start)) startsAt.set(span.start, k);
-    for (const at of [span.stop, span.end]) if (!endsAt.has(at)) endsAt.set(at, k);
-  });
-  return { text, spans, startsAt, endsAt };
+    // Built once, so each occurrence of a quote is checked in constant time instead of by a search of
+    // every sentence, which made a quote that occurs many times quadratic.
+    const startsAt = new Map<number, number>();
+    const endsAt = new Map<number, number>();
+    spans.forEach((span, k) => {
+      if (!startsAt.has(span.start)) startsAt.set(span.start, k);
+      for (const at of [span.stop, span.end]) if (!endsAt.has(at)) endsAt.set(at, k);
+    });
+    index = { spans, startsAt, endsAt };
+    return index;
+  };
+  return { text, sentences };
 }
 
 /** Checks a quote of at least MIN_EVIDENCE_LENGTH characters in match form. */
 function checkNormalizedEvidence(q: string, source: PreparedSource): EvidenceCheck {
-  const { text: s, spans, startsAt, endsAt } = source;
+  const s = source.text;
+  const firstAt = s.indexOf(q);
+  if (firstAt === -1) return { ok: false, reason: "not_found" };
+  const { spans, startsAt, endsAt } = source.sentences();
   const sentence = (k: number) => {
     const span = spans[k];
     return span ? s.slice(span.start, span.end) : "";
   };
-  let found = false;
-  for (let at = s.indexOf(q); at !== -1; at = s.indexOf(q, at + 1)) {
-    found = true;
+  for (let at = firstAt; at !== -1; at = s.indexOf(q, at + 1)) {
     // The quote must start where a sentence starts and end where a sentence
     // ends (with or without the citation markers after it), using the same
     // abbreviation-aware splitter as the claims, so "e.g." is never a boundary.
@@ -125,5 +137,5 @@ function checkNormalizedEvidence(q: string, source: PreparedSource): EvidenceChe
       return { ok: true, before: sentence(first - 1), after: sentence(last + 1) };
     }
   }
-  return { ok: false, reason: found ? "not_full_sentence" : "not_found" };
+  return { ok: false, reason: "not_full_sentence" };
 }
