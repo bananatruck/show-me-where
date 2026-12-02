@@ -60,8 +60,8 @@ describe("splitSentences", () => {
   });
 
   // Full texts are split before they are cut to length, so an unclosed bracket after every sentence must not
-  // make each sentence ending scan the rest of the paragraph. Before the bracket ends were indexed once,
-  // this input took several seconds; a linear scan takes a few milliseconds.
+  // make each sentence ending scan the rest of the paragraph. Before searches for the closing bracket were
+  // reused, this input took several seconds; a linear scan takes a few milliseconds.
   it.each(["It rose. [but", "It rose.[but"])("splits a long paragraph of unclosed brackets quickly: %j", (unit) => {
     const text = unit.repeat(40000);
     const started = performance.now();
