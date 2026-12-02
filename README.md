@@ -101,6 +101,7 @@ Considered and not used:
 All screenshots are from a local build in Chrome, at 1440 or 390 CSS pixels wide, and are in [docs/screenshots](docs/screenshots).
 The sample screens show the synthetic example.
 The live-mode error screens used a placeholder key that is not a real key.
+For the bad-key screen, retaken on 2026-12-01, the browser answered the OpenRouter request with the recorded 401 reply in `src/fixtures/openrouter/unauthorized.recorded.json`, so no request left the machine.
 
 ## How it was built
 
