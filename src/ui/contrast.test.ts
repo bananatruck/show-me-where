@@ -47,3 +47,19 @@ describe("reading text", () => {
     expect(HIGHLIGHT[theme]).toBe(tokens(selector)["highlight"]);
   });
 });
+
+describe("the yellow accent", () => {
+  it.each([":root", ':root[data-theme="dark"]'])("keeps text on the yellow and the amber text at 4.5:1 in %s", (selector) => {
+    const t = tokens(selector);
+    expect(ratio(t["on-accent"] ?? "", t["accent"] ?? "")).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(t["accent-ink"] ?? "", t["paper"] ?? "")).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(t["accent-ink"] ?? "", t["surface"] ?? "")).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(t["accent-ink"] ?? "", t["accent-soft"] ?? "")).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each([":root", ':root[data-theme="dark"]'])("draws focus rings at 3:1 or more in %s", (selector) => {
+    const t = tokens(selector);
+    expect(ratio(t["focus"] ?? "", t["paper"] ?? "")).toBeGreaterThanOrEqual(3);
+    expect(ratio(t["focus"] ?? "", t["surface"] ?? "")).toBeGreaterThanOrEqual(3);
+  });
+});
