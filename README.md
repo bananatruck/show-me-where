@@ -93,7 +93,7 @@ Show Me Where itself is released under the [MIT License](LICENSE).
 
 Considered and not used:
 
-- React Bits: its licence is "MIT + Commons Clause" and forbids redistributing the components themselves, and this repository is public.
+- React Bits: its licence (MIT plus Commons Clause) allows its components inside an app like this one, but the ones that fit the highlight moment (TrueFocus, BlurText, FadeContent) need the `motion` or `gsap` library, and the highlighter stroke is already drawn here. The way the sentences around a quote settle to a softer ink after the stroke lands is plain CSS in `src/styles.css`, inspired by TrueFocus; no React Bits code is copied.
 - 21st.dev: not used; the one component this design needed came from Magic UI.
 
 ## Screenshots
