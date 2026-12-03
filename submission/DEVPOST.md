@@ -1,7 +1,7 @@
 # Devpost submission text: Show Me Where
 
 Copy each section into the matching Devpost field.
-The only placeholder is `https://youtu.be/84WYooD9sKA`, replaced with the video link after upload.
+The video link is `https://youtu.be/hd8icVQLC6s`.
 
 ## Project name
 
@@ -99,8 +99,9 @@ Upload in this order:
 
 ## Video
 
-A silent screen recording with captions, 2 minutes 44 seconds, of the built-in sample run in a local production build.
-It shows the app's built-in sample run, whose paragraph, sources and model replies are hand-written and synthetic, not a live model call.
-The captions say so at the start and again when live mode is shown.
-Script and captions: `submission/DEMO-SCRIPT.md`.
-Video link: https://youtu.be/84WYooD9sKA
+A narrated story video, 1 minute 10 seconds, with burned-in captions.
+Its product footage is the live site running the built-in sample, whose paragraph, sources and model replies are hand-written and synthetic, not a live model call.
+The video says so in its narration and on screen.
+Lena, the student in it, is a made-up scenario.
+The narration voice is ElevenLabs text-to-speech, reading a script written for this project.
+Video link: https://youtu.be/hd8icVQLC6s
