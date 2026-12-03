@@ -153,7 +153,10 @@ export function sanitizeReason(reason: string): string {
 }
 
 // A whole number token: digits with any run of grouping or decimal parts ("1,234,500", "12.5"), and an optional "%".
-const NUMBER = /\d+(?:[.,]\d+)*%?/g;
+// A minus sign belongs to the number when no letter or digit comes right before it, so "-0.5" and "0.5"
+// differ, while "COVID-19" and the range "10-20" carry no sign. Text is in match form, where a minus
+// sign is already a plain hyphen.
+const NUMBER = /(?<![\p{L}\p{N}])-?\d+(?:[.,]\d+)*%?|\d+(?:[.,]\d+)*%?/gu;
 const NEGATIONS = ["not", "no", "never", "neither", "nor", "without", "cannot", "none"];
 const HEDGES = [
   "associated with",
@@ -242,6 +245,9 @@ export function warningsFor(claim: string, evidence: string): string[] {
   const e = warningText(evidence);
   const negation = extraPhrases(c, e, NEGATIONS)[0];
   if (negation) warnings.push(`The quoted sentence says "${negation}" and the claim does not.`);
+  // The other direction matters as much: a backing quote that lacks the claim's own negation says the opposite.
+  const claimNegation = extraPhrases(e, c, NEGATIONS)[0];
+  if (claimNegation) warnings.push(`The claim says "${claimNegation}" and the quoted sentence does not.`);
   const hedge = extraPhrases(c, e, HEDGES)[0];
   if (hedge) warnings.push(`The quoted sentence is hedged ("${hedge}") and the claim is not.`);
   if (extraPhrases(c, e, EARLIER_WORK).length > 0) {

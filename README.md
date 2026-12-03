@@ -34,7 +34,7 @@ Only free models, whose ids end in `:free`, are accepted.
 ## How it works
 
 1. The text is split into body and reference list at a `References`, `Bibliography` or `Works Cited` heading.
-2. The citation style is read from the list: numbered (`[1]`, `[2, 3]`, `[2-4]`) or APA author-year (`(Smith & Jones, 2020)`, `(Lee et al., 2019a, p. 4; Smith, 2020)`, `Smith (2020) found`).
+2. The citation style is read from the list: numbered (`[1]`, `[2, 3]`, `[2-4]` in the text, with list entries that start `[1]` or `1.`) or APA author-year (`(Smith & Jones, 2020)`, `(Lee et al., 2019a, p. 4; Smith, 2020)`, `Smith (2020) found`).
 3. Each sentence with a citation becomes a claim. Sentences without one are listed as not checked. Citations that match nothing in the list are named (bracketed numbers above 999 are read as years, not references).
 4. Every cited source is checked against the whole sentence, even in "A rose [1], while B fell [2]".
    The app does not cut a sentence into parts for each source, because a part can lean on the rest of the sentence ("; the placebo, only in younger adults", "but often has adverse effects"), and a part graded without that could show a wrong grade as supported.
@@ -45,7 +45,7 @@ Only free models, whose ids end in `:free`, are accepted.
    If no complete sentence fits, the app tries the abstract.
 6. Each claim and one source's text go to a free OpenRouter model. The model must answer with a grade, one whole sentence copied from the source, and a reason.
 7. The app keeps a grade only if the quote is one or more whole sentences found in the source text and shares at least one key word with the claim when the claim has extractable key words. It normalises only quotes, dashes, ligatures, invisible characters and whitespace.
-8. A kept quote is shown highlighted between the sentences before and after it, with warnings when the claim has a number the quote lacks, or the quote has a negation, a hedge, or earlier-work wording that the claim lacks.
+8. A kept quote is shown highlighted between the sentences before and after it, with warnings when the claim has a number or a negation the quote lacks, or the quote has a negation, a hedge, or earlier-work wording that the claim lacks.
 9. Both `supported` and `partly_supported` count as backing grades.
    If every cited source has a backing grade, the headline is `partly_supported` when any source has that grade, otherwise `supported`.
    If some sources back the sentence and others do not, it reads "Not every cited source backs it".

@@ -71,7 +71,7 @@ A closing panel says what the app checked, what it did not check, which model an
 ## Citation styles
 
 Two styles are parsed, chosen by the reference list.
-Numeric: in-text markers such as `[1]`, `[1, 3]` or `[2-4]`, and reference entries that start with their number in brackets.
+Numeric: in-text markers such as `[1]`, `[1, 3]` or `[2-4]`, and reference entries that start with their number in brackets, or a list numbered `1.`, `2.` (or `1)`, `2)`) from its first line, where a line starts the next entry only when it carries the next number.
 Author-year (APA): parenthetical citations such as `(Smith, 2020)`, `(Smith & Jones, 2020)`, `(Lee et al., 2019a, p. 4; Smith and Jones, 2020)`, `(see Smith, 2020)`, `(Lee et al., 2019a, 2019b)` and `(Organisation, n.d.)`, and narrative citations such as `Smith and Jones (2020) found`.
 APA reference entries start with the authors and then the year in parentheses; wrapped lines are joined.
 An in-text citation resolves only when exactly one reference matches the first author's surname (ignoring case and accents), the year, and the second author when one is given; anything else is reported as unmatched.
@@ -153,7 +153,7 @@ Grades the model gives are worded as its reading: "Supported, in the model's rea
 Outcomes the app decides itself are worded plainly: "Cannot tell", "Source not reachable", "Check failed", "Sources disagree", "Not every cited source backs it".
 The verified sentence is always shown, highlighted inside the sentence before and after it, because the neighbouring sentences are where a "However, in our cohort" or a change of population usually sits.
 Under every kept quote a fixed line says the sentence is in the source word for word and that whether it backs the claim is the model's reading, so the reader should read it.
-Deterministic warnings point at what to read for: a number in the claim that is not in the quote, a negation in the quote that the claim lacks, hedged wording in the quote that the claim lacks, and wording that suggests earlier work.
+Deterministic warnings point at what to read for: a number in the claim that is not in the quote, a negation in the claim that the quote lacks or in the quote that the claim lacks, hedged wording in the quote that the claim lacks, and wording that suggests earlier work.
 Warnings never change a grade; they are pointers, not verdicts.
 The closing panel restates what the app checked and what it did not.
 

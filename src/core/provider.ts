@@ -56,6 +56,13 @@ function messageContent(body: unknown): string | null {
   return typeof message.content === "string" ? message.content : null;
 }
 
+const TIMED_OUT = "OpenRouter did not finish answering within the time limit.";
+
+/** Whether a fetch or a body read failed because a timeout signal (AbortSignal.timeout) fired. */
+function isTimeout(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "name" in error && error.name === "TimeoutError";
+}
+
 /** Bring-your-own-key provider for OpenRouter free models, called from the browser. */
 export function createOpenRouterProvider(options: OpenRouterOptions): ModelProvider {
   const apiKey = options.apiKey.trim();
@@ -88,11 +95,17 @@ export function createOpenRouterProvider(options: OpenRouterOptions): ModelProvi
             temperature: 0,
           }),
         });
-      } catch {
-        throw new ProviderError("network", "Could not reach OpenRouter.");
+      } catch (error) {
+        // A slow model is not an unreachable one: say which it was.
+        throw new ProviderError("network", isTimeout(error) ? TIMED_OUT : "Could not reach OpenRouter.");
       }
 
-      const body: unknown = await response.json().catch(() => null);
+      // A body that stalls until the time limit is a timeout, not a reply without content.
+      let timedOut = false;
+      const body: unknown = await response.json().catch((error: unknown) => {
+        timedOut = isTimeout(error);
+        return null;
+      });
       if (!response.ok) {
         const detail = errorMessage(body);
         const suffix = detail ? `: ${detail}` : "";
@@ -111,6 +124,7 @@ export function createOpenRouterProvider(options: OpenRouterOptions): ModelProvi
         throw new ProviderError("http", `OpenRouter answered HTTP ${response.status}${suffix}`);
       }
 
+      if (timedOut) throw new ProviderError("network", TIMED_OUT);
       const content = messageContent(body);
       if (content === null) {
         throw new ProviderError("bad_response", "OpenRouter's reply had no message content.");

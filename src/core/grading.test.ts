@@ -191,12 +191,33 @@ describe("warningsFor", () => {
     ]);
   });
 
+  it("flags a number whose sign differs between the claim and the quote", () => {
+    expect(warningsFor("The mean change was -0.5 points.", "The mean change was 0.5 points.")).toEqual([
+      "The claim says -0.5, which is not in the quoted sentence.",
+    ]);
+    expect(warningsFor("Weight fell by 5%.", "Weight changed by \u22125% overall.")).toEqual([
+      "The claim says 5%, which is not in the quoted sentence.",
+    ]);
+    expect(warningsFor("The change was \u22125%.", "The change was -5% in total.")).toEqual([]);
+    expect(warningsFor("COVID-19 cases fell in 10-20% of towns.", "COVID-19 cases fell in 10-20% of towns.")).toEqual([]);
+  });
+
   it("reads a grouped number as one number", () => {
     expect(warningsFor("The trial enrolled 500 patients.", "The trial enrolled 1,234,500 patients.")).toEqual([
       "The claim says 500, which is not in the quoted sentence.",
     ]);
     expect(warningsFor("The trial enrolled 1,234,500 patients.", "It enrolled 1,234,500 patients.")).toEqual([]);
     expect(warningsFor("Rates rose 12.5%.", "Rates rose 12.5% overall.")).toEqual([]);
+  });
+
+  it("flags a negation in the claim that the quote does not have", () => {
+    expect(warningsFor("Drug X did not reduce mortality.", "Drug X reduced mortality in adults.")).toEqual([
+      'The claim says "not" and the quoted sentence does not.',
+    ]);
+    expect(warningsFor("Naps don't improve recall.", "Naps improve recall.")).toEqual([
+      'The claim says "not" and the quoted sentence does not.',
+    ]);
+    expect(warningsFor("Drug X did not reduce mortality.", "Drug X did not reduce mortality in adults.")).toEqual([]);
   });
 
   it("flags a negation in the quote that the claim does not have", () => {

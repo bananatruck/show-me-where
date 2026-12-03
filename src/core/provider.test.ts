@@ -7,6 +7,7 @@ import {
   createOpenRouterProvider,
   createReplayProvider,
 } from "./provider";
+import { withTimeout } from "./timeout";
 import type { FetchLike } from "./types";
 
 interface Call {
@@ -114,6 +115,37 @@ describe("createOpenRouterProvider", () => {
     };
     const provider = createOpenRouterProvider({ apiKey: "k", model: "a/b:free", fetchImpl: fetch });
     await expect(provider.complete(REQUEST)).rejects.toMatchObject({ kind: "network" });
+  });
+
+  it("reports a request that times out before any reply as a timeout, not as unreachable", async () => {
+    // Like a real fetch: the request is rejected with the signal's reason when the signal aborts.
+    const stalled: FetchLike = (_url, init) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+      });
+    const provider = createOpenRouterProvider({ apiKey: "k", model: "a/b:free", fetchImpl: withTimeout(stalled, 20) });
+    await expect(provider.complete(REQUEST)).rejects.toMatchObject({
+      kind: "network",
+      message: "OpenRouter did not finish answering within the time limit.",
+    });
+  });
+
+  it("reports a reply body that stalls until the time limit as a timeout, not as a reply without content", async () => {
+    // Headers arrive, then the body never finishes; a real fetch rejects the body read when the signal aborts.
+    const stalledBody: FetchLike = async (_url, init) =>
+      ({
+        ok: true,
+        status: 200,
+        json: () =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+          }),
+      }) as Response;
+    const provider = createOpenRouterProvider({ apiKey: "k", model: "a/b:free", fetchImpl: withTimeout(stalledBody, 20) });
+    await expect(provider.complete(REQUEST)).rejects.toMatchObject({
+      kind: "network",
+      message: "OpenRouter did not finish answering within the time limit.",
+    });
   });
 
   it("reports a reply without message content as a bad response", async () => {
