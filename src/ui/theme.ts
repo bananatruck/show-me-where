@@ -27,4 +27,4 @@ export function applyTheme(theme: Theme, save: boolean): void {
 }
 
 /** The highlighter colour for each theme; kept in step with --highlight in styles.css. */
-export const HIGHLIGHT: Record<Theme, string> = { light: "#ffe45c", dark: "#7a6512" };
+export const HIGHLIGHT: Record<Theme, string> = { light: "#ffe14d", dark: "#5c4d0c" };

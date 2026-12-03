@@ -4,49 +4,54 @@
 @import "@fontsource/source-serif-4/400-italic.css";
 @import "@fontsource/source-serif-4/600.css";
 
-/* Light theme: cool index-card paper, ballpoint ink, one highlighter yellow. */
+/*
+ * A sheet of paper read with a highlighter in hand.
+ * The highlighter yellow marks a verified quote and nothing else.
+ */
 :root {
   color-scheme: light;
-  --paper: #eef2f5;
+  --paper: #fbfaf7;
   --surface: #ffffff;
-  --ink: #1b2333;
-  --ink-soft: #4a566b;
-  --rule: #c9d3de;
+  --ink: #23211d;
+  --ink-soft: #57524a;
+  --rule: #e2ded5;
   /* Borders of inputs, toggles and chips: at least 3:1 against surface and paper. */
-  --control-border: #7b879a;
-  --highlight: #ffe45c;
-  --highlight-ink: #1b2333;
-  --focus: #2457c5;
-  --supported: #1f7a4d;
-  --partly: #9a5a00;
-  --against: #b3261e;
-  --unsure: #5b6577;
-  --disagree: #6e3fb0;
+  --control-border: #8a857b;
+  --highlight: #ffe14d;
+  --highlight-ink: #23211d;
+  --focus: #2b4fb3;
+  --supported: #1e6b45;
+  --partly: #8a4f00;
+  --against: #a8261d;
+  --unsure: #57524a;
+  --disagree: #6236a0;
   --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
   --serif: "Source Serif 4", Georgia, serif;
   --step--1: 0.875rem;
   --step-0: 1rem;
-  --step-1: 1.25rem;
-  --step-2: 1.5625rem;
-  --step-3: 2.441rem;
+  --step-1: 1.1875rem;
+  --step-2: 1.5rem;
+  --step-3: 2rem;
+  --measure: 46rem;
+  --spread: 72rem;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #10161f;
-  --surface: #18202c;
-  --ink: #e6ebf2;
-  --ink-soft: #a9b4c4;
-  --rule: #2c3747;
-  --control-border: #6b7a90;
-  --highlight: #7a6512;
-  --highlight-ink: #fff8d6;
-  --focus: #8ab4ff;
-  --supported: #5cc48b;
-  --partly: #e0a24a;
-  --against: #f2766d;
-  --unsure: #a3aec0;
-  --disagree: #b48cf0;
+  --paper: #1a1916;
+  --surface: #22211d;
+  --ink: #ece8df;
+  --ink-soft: #b9b3a6;
+  --rule: #34322c;
+  --control-border: #8a8478;
+  --highlight: #5c4d0c;
+  --highlight-ink: #fff6cf;
+  --focus: #8fb0ff;
+  --supported: #6cc796;
+  --partly: #e3a64f;
+  --against: #f08a80;
+  --unsure: #b9b3a6;
+  --disagree: #bb98f2;
 }
 
 *,
@@ -98,40 +103,33 @@ body {
 }
 
 .page {
-  max-width: 68rem;
+  max-width: var(--spread);
   margin: 0 auto;
-  padding: 2rem 1rem 4rem;
+  padding: 3rem 1.25rem 4rem;
+}
+
+/* Steps 1 and 2 keep a reading measure; the results open to the full spread. */
+.masthead,
+.step:not(.step--spread),
+.site-footer {
+  max-width: var(--measure);
 }
 
 .masthead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
   margin-bottom: 2.5rem;
 }
 
 .masthead h1 {
-  font-family: var(--serif);
-  font-weight: 600;
   font-size: var(--step-3);
-  line-height: 1.1;
+  line-height: 1.15;
   margin: 0;
-  letter-spacing: -0.01em;
-}
-
-/* The product name carries the one highlighter stroke outside the results. */
-.masthead h1 .where {
-  background: linear-gradient(transparent 58%, var(--highlight) 58%, var(--highlight) 92%, transparent 92%);
-  padding: 0 0.1em;
 }
 
 .masthead p {
   margin: 0.5rem 0 0;
-  max-width: 40rem;
   color: var(--ink-soft);
   font-size: var(--step-1);
+  max-width: 36rem;
 }
 
 .theme-toggle,
@@ -141,28 +139,18 @@ body {
   cursor: pointer;
 }
 
-.theme-toggle {
-  background: none;
-  border: 1px solid var(--control-border);
-  color: var(--ink);
-  border-radius: 999px;
-  padding: 0.35rem 0.9rem;
-}
-
 .step {
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  padding: 1.5rem;
-  margin-bottom: 1.5rem;
+  border-top: 1px solid var(--rule);
+  padding: 2rem 0 2.5rem;
 }
 
 .step > h2 {
   display: flex;
   align-items: baseline;
-  gap: 0.75rem;
+  gap: 0.6rem;
   font-size: var(--step-2);
-  margin: 0 0 1rem;
+  line-height: 1.2;
+  margin: 0 0 1.25rem;
 }
 
 .step-number {
@@ -171,16 +159,12 @@ body {
   font-weight: 400;
 }
 
-.reading {
-  max-width: 44rem;
-}
-
 .segmented {
   position: relative;
   display: inline-flex;
   flex-wrap: wrap;
   border: 1px solid var(--control-border);
-  border-radius: 999px;
+  border-radius: 6px;
   padding: 0.2rem;
   margin: 0 0 1rem;
 }
@@ -210,13 +194,13 @@ body {
 }
 
 .segmented label {
-  padding: 0.4rem 1rem;
-  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  border-radius: 4px;
 }
 
 .segmented input:checked + label {
   background: var(--ink);
-  color: var(--surface);
+  color: var(--paper);
 }
 
 .segmented input:focus-visible + label {
@@ -225,9 +209,7 @@ body {
 }
 
 .note {
-  border-left: 4px solid var(--highlight);
-  padding: 0.25rem 0 0.25rem 0.75rem;
-  margin: 0 0 1rem;
+  margin: 0 0 0.5rem;
 }
 
 .quiet {
@@ -266,7 +248,7 @@ body {
 }
 
 .field textarea[readonly] {
-  background: var(--paper);
+  background: transparent;
 }
 
 .key-row {
@@ -283,7 +265,7 @@ body {
 
 .button {
   background: var(--ink);
-  color: var(--surface);
+  color: var(--paper);
   border: 2px solid var(--ink);
   border-radius: 4px;
   padding: 0.6rem 1.2rem;
@@ -296,10 +278,9 @@ body {
 }
 
 .message {
-  border: 1px solid var(--against);
+  border-left: 3px solid var(--against);
   color: var(--ink);
-  border-radius: 4px;
-  padding: 0.75rem 1rem;
+  padding: 0.25rem 0 0.25rem 0.9rem;
   margin: 1rem 0 0;
 }
 
@@ -317,13 +298,14 @@ body {
   margin-bottom: 0.5rem;
 }
 
+/* Citation labels carry years, so they use the serif, whose zero is plain. */
 .chip {
   display: inline-block;
-  font-family: var(--sans);
+  font-family: var(--serif);
   font-size: var(--step--1);
   border: 1px solid var(--control-border);
-  border-radius: 999px;
-  padding: 0 0.6rem;
+  border-radius: 4px;
+  padding: 0 0.45rem;
   margin-left: 0.4rem;
   color: var(--ink-soft);
 }
@@ -348,7 +330,7 @@ h3 {
   margin: 1.5rem 0 0.5rem;
 }
 
-/* Results: the student's claim on the left, the source passage on the right. */
+/* Results: the student's sentence on the left, the place in the source on the right. */
 .results {
   list-style: none;
   padding: 0;
@@ -356,16 +338,26 @@ h3 {
 }
 
 .result {
+  display: grid;
+  gap: 1rem 3rem;
   border-top: 1px solid var(--rule);
-  padding: 1.25rem 0;
+  padding: 1.75rem 0 2rem;
+}
+
+.result:first-child {
+  border-top: 0;
+  padding-top: 0.5rem;
 }
 
 .result-head {
   display: grid;
-  gap: 0.25rem 1rem;
+  gap: 0.35rem;
+  align-content: start;
 }
 
 .verdict {
+  margin: 0;
+  font-size: var(--step--1);
   font-weight: 700;
 }
 
@@ -381,32 +373,21 @@ h3 {
 .claim-text {
   font-family: var(--serif);
   font-size: var(--step-1);
-  line-height: 1.45;
+  line-height: 1.5;
   margin: 0;
 }
 
 .per-source {
   list-style: none;
   padding: 0;
-  margin: 1rem 0 0;
+  margin: 0;
   display: grid;
-  gap: 1rem;
+  gap: 1.75rem;
 }
 
 .source-check {
   display: grid;
-  gap: 0.5rem 1.5rem;
-}
-
-@media (min-width: 900px) {
-  .result-head,
-  .source-check {
-    grid-template-columns: 11rem 1fr;
-  }
-  .source-check > .passage,
-  .source-check > .reading-note {
-    grid-column: 2;
-  }
+  gap: 0.5rem;
 }
 
 .source-label {
@@ -414,16 +395,42 @@ h3 {
   color: var(--ink-soft);
 }
 
-.passage {
-  font-family: var(--serif);
-  font-size: 1.0625rem;
-  line-height: 1.7;
-  margin: 0;
-  max-width: 44rem;
+.source-label .verdict {
+  display: block;
 }
 
+.source-label .cite {
+  color: var(--ink);
+}
+
+/* Citations carry years; the serif's zero is plain, the interface face's is slashed. */
+.cite {
+  font-family: var(--serif);
+}
+
+/* The source text is the largest running text on the page. */
+.passage {
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  line-height: 1.75;
+  margin: 0;
+  max-width: 40rem;
+}
+
+/*
+ * The sentences around the quote settle from full ink to pencil just after the
+ * stroke lands, so the eye ends on the quote (inspired by React Bits' TrueFocus,
+ * rebuilt in CSS without blur so the text stays readable).
+ */
 .passage .context {
   color: var(--ink-soft);
+  animation: settle 700ms ease-out 450ms backwards;
+}
+
+@keyframes settle {
+  from {
+    color: var(--ink);
+  }
 }
 
 .quote {
@@ -448,33 +455,65 @@ h3 {
 
 .reading-note {
   margin: 0;
-  max-width: 44rem;
+  max-width: 40rem;
+}
+
+.reading-note p {
+  margin: 0.35rem 0 0;
 }
 
 .reading-note .model-reason {
+  font-family: var(--serif);
   font-style: italic;
 }
 
 .warnings {
-  margin: 0.25rem 0 0;
+  margin: 0.4rem 0 0;
   padding-left: 1.2rem;
   color: var(--partly);
 }
 
+.discarded {
+  color: var(--ink-soft);
+}
+
 .discarded s {
-  color: var(--against);
+  color: var(--ink);
+  text-decoration-color: var(--against);
+  text-decoration-thickness: 2px;
+}
+
+@media (min-width: 900px) {
+  .result {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  }
+  .result > .per-source,
+  .result > .reading-note {
+    grid-column: 2;
+  }
+  .result > .result-head {
+    grid-row: 1 / span 2;
+  }
+  /* The sentence stays beside its sources while a reader scrolls through them. */
+  .result-head {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+  }
 }
 
 .footer-panel {
   border-top: 1px solid var(--rule);
-  margin-top: 1.5rem;
-  padding-top: 1rem;
+  margin-top: 1rem;
+  padding-top: 1.25rem;
+  max-width: var(--measure);
+  font-size: var(--step--1);
 }
 
 .footer-panel dl {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 0.25rem 1rem;
+  gap: 0.35rem 1.25rem;
   margin: 0;
 }
 
@@ -490,17 +529,38 @@ h3 {
   .footer-panel dl {
     grid-template-columns: 1fr;
   }
-  .step {
-    padding: 1rem;
+  .footer-panel dd + dt {
+    margin-top: 0.5rem;
+  }
+  .page {
+    padding-top: 2rem;
   }
 }
 
 .site-footer {
-  margin-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.25rem;
 }
 
 .site-footer a {
   color: var(--ink-soft);
+}
+
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--control-border);
+  color: var(--ink-soft);
+  border-radius: 4px;
+  padding: 0.25rem 0.7rem;
+  font-size: var(--step--1);
+}
+
+.theme-toggle[aria-pressed="true"] {
+  color: var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

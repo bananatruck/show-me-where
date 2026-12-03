@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import css from "../styles.css?raw";
+import { HIGHLIGHT } from "./theme";
 
 /** The custom properties declared in the first rule whose selector is exactly `selector`. */
 function tokens(selector: string): Record<string, string> {
@@ -29,5 +30,20 @@ describe("control borders", () => {
     expect(t["control-border"]).toBeDefined();
     expect(ratio(t["control-border"] ?? "", t["surface"] ?? "")).toBeGreaterThanOrEqual(3);
     expect(ratio(t["control-border"] ?? "", t["paper"] ?? "")).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("reading text", () => {
+  it.each([":root", ':root[data-theme="dark"]'])("meets 7:1 for the context sentences and the quote in %s", (selector) => {
+    const t = tokens(selector);
+    expect(ratio(t["ink-soft"] ?? "", t["paper"] ?? "")).toBeGreaterThanOrEqual(7);
+    expect(ratio(t["highlight-ink"] ?? "", t["highlight"] ?? "")).toBeGreaterThanOrEqual(7);
+  });
+
+  it.each([
+    ["light", ":root"],
+    ["dark", ':root[data-theme="dark"]'],
+  ] as const)("draws the %s stroke in the stylesheet's highlighter colour", (theme, selector) => {
+    expect(HIGHLIGHT[theme]).toBe(tokens(selector)["highlight"]);
   });
 });

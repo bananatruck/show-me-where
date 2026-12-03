@@ -64,12 +64,11 @@ function SourceCheck({
             <span className="verdict" data-grade={judgement.grade}>
               {SHORT_GRADE[judgement.grade]}
             </span>
-            <br />
           </>
         )}
-        {reference?.label ?? "Unknown source"}
-        <br />
-        {originText(source)}
+        <span className="cite">{reference?.label ?? "Unknown source"}</span>
+        {", "}
+        <span className="origin">{originText(source)}</span>
       </div>
       {judgement.evidence && judgement.context ? (
         <>

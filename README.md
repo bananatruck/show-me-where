@@ -93,12 +93,14 @@ Show Me Where itself is released under the [MIT License](LICENSE).
 
 Considered and not used:
 
-- React Bits: its licence is "MIT + Commons Clause" and forbids redistributing the components themselves, and this repository is public.
+- React Bits: its licence (MIT plus Commons Clause) allows its components inside an app like this one, but the ones that fit the highlight moment (TrueFocus, BlurText, FadeContent) need the `motion` or `gsap` library, and the highlighter stroke is already drawn here. The way the sentences around a quote settle to a softer ink after the stroke lands is plain CSS in `src/styles.css`, inspired by TrueFocus; no React Bits code is copied.
 - 21st.dev: not used; the one component this design needed came from Magic UI.
 
 ## Screenshots
 
 All screenshots are from a local build in Chrome, at 1440 or 390 CSS pixels wide, and are in [docs/screenshots](docs/screenshots).
+Eight of them were retaken on 2026-12-02 after the page was restyled.
+Four still show the earlier look: `desktop-4-discarded-and-disagree.jpg`, `desktop-5-not-reachable-and-footer.jpg`, `error-2-no-citations.jpg` and `error-4-bad-key.jpg`.
 The sample screens show the synthetic example.
 The live-mode error screens used a placeholder key that is not a real key.
 For the bad-key screen, retaken on 2026-12-01, the browser answered the OpenRouter request with the recorded 401 reply in `src/fixtures/openrouter/unauthorized.recorded.json`, so no request left the machine.
