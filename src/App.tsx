@@ -218,15 +218,8 @@ export function App() {
         Skip to the checker
       </a>
       <header className="masthead">
-        <div>
-          <h1>
-            Show Me <span className="where">Where</span>
-          </h1>
-          <p>Check whether your sources say what your sentences say. Every grade comes with the source sentence behind it, or no grade is given.</p>
-        </div>
-        <button type="button" className="theme-toggle" onClick={toggleTheme} aria-pressed={theme === "dark"}>
-          Dark theme
-        </button>
+        <h1>Show Me Where</h1>
+        <p>Check whether your sources say what your sentences say. Every grade comes with the source sentence behind it, or no grade is given.</p>
       </header>
 
       <main id="main" tabIndex={-1}>
@@ -291,7 +284,7 @@ export function App() {
             />
           </label>
           <p className="quiet reading" id="text-help">
-            Use APA citations such as (Smith &amp; Jones, 2020) or numbered ones such as [1], with a References heading above the list.
+            Use APA citations such as <span className="cite">(Smith &amp; Jones, 2020)</span> or numbered ones such as <span className="cite">[1]</span>, with a References heading above the list.
           </p>
           <button type="button" className="button" onClick={findClaims}>
             Find claims
@@ -389,7 +382,7 @@ export function App() {
         )}
 
         {analysis && report && (
-          <section className="step" aria-labelledby="step-3">
+          <section className="step step--spread" aria-labelledby="step-3">
             <h2 id="step-3" tabIndex={-1} ref={step3Ref}>
               <span className="step-number">3</span> What the sources say
             </h2>
@@ -405,6 +398,9 @@ export function App() {
       </main>
       <footer className="site-footer quiet">
         <a href={`${import.meta.env.BASE_URL}THIRD_PARTY_NOTICES.txt`}>Licences and third-party notices</a>
+        <button type="button" className="theme-toggle" onClick={toggleTheme} aria-pressed={theme === "dark"}>
+          Dark theme
+        </button>
       </footer>
     </div>
   );
