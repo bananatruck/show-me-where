@@ -83,8 +83,9 @@ Fonts are bundled with the app, so no font service is called.
 |---|---|---|---|
 | Highlighter component | Magic UI, `apps/www/registry/magicui/highlighter.tsx` | MIT | Adapted in `src/ui/Highlighter.tsx` with the notice kept; draws the highlighter stroke behind the verified quote |
 | rough-notation 0.5.1 | npm | MIT | Draws the stroke for the highlighter |
-| Atkinson Hyperlegible | `@fontsource/atkinson-hyperlegible` | SIL OFL 1.1 | Interface typeface, bundled |
-| Source Serif 4 | `@fontsource/source-serif-4` | SIL OFL 1.1 | Typeface for student text and source passages, bundled |
+| Space Grotesk | `@fontsource/space-grotesk` | SIL OFL 1.1 | Headline typeface, weight 500, Latin subset, bundled |
+| DM Sans | `@fontsource/dm-sans` | SIL OFL 1.1 | Text typeface for the interface, student text and source passages, weights 400, 400 italic and 600, Latin subset, bundled |
+| JetBrains Mono | `@fontsource/jetbrains-mono` | SIL OFL 1.1 | Code and identifiers, weight 400, Latin subset, bundled |
 | React, React DOM, scheduler | npm | MIT | Bundled into the site; the build drops their licence headers, so the notices file carries them |
 | Vite, Vitest, ESLint, TypeScript | npm | MIT or Apache-2.0 | Build and test tooling, not shipped |
 

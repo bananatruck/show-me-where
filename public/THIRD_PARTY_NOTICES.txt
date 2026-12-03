@@ -88,13 +88,16 @@ SOFTWARE.
 4. Fonts bundled with the site (SIL Open Font License 1.1)
 ======================================================================
 
-Atkinson Hyperlegible, packaged by Fontsource (@fontsource/atkinson-hyperlegible 5.3.0):
-Copyright 2020 Braille Institute of America, Inc.
+Space Grotesk, packaged by Fontsource (@fontsource/space-grotesk 5.3.0):
+Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
 
-Source Serif 4, packaged by Fontsource (@fontsource/source-serif-4 5.3.1):
-Copyright (c) 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'.
+DM Sans, packaged by Fontsource (@fontsource/dm-sans 5.3.0):
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
-Both fonts are licensed under the SIL Open Font License, Version 1.1, reproduced below.
+JetBrains Mono, packaged by Fontsource (@fontsource/jetbrains-mono 5.3.0):
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+
+All three fonts are licensed under the SIL Open Font License, Version 1.1, reproduced below.
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

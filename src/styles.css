@@ -1,32 +1,49 @@
-@import "@fontsource/atkinson-hyperlegible/400.css";
-@import "@fontsource/atkinson-hyperlegible/700.css";
-@import "@fontsource/source-serif-4/400.css";
-@import "@fontsource/source-serif-4/400-italic.css";
-@import "@fontsource/source-serif-4/600.css";
+@import "@fontsource/space-grotesk/latin-500.css";
+@import "@fontsource/dm-sans/latin-400.css";
+@import "@fontsource/dm-sans/latin-400-italic.css";
+@import "@fontsource/dm-sans/latin-600.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
 
 /*
- * A sheet of paper read with a highlighter in hand.
- * The highlighter yellow marks a verified quote and nothing else.
+ * The house tokens shared by the landing page and the app: warm neutrals, and one
+ * highlighter yellow that marks the place in a source. Yellow is light, so text on it
+ * is always the dark ink; yellow is never used as text or as a border on the light canvas.
+ * Names the contrast test reads: paper, surface, ink-soft, control-border, highlight, highlight-ink.
  */
 :root {
   color-scheme: light;
-  --paper: #fbfaf7;
-  --surface: #ffffff;
-  --ink: #23211d;
-  --ink-soft: #57524a;
-  --rule: #e2ded5;
+  --paper: #efebe4;
+  --canvas: #efebe4;
+  --surface: #f7f5f0;
+  --subtle: #e5e0d7;
+  --ink: #151413;
+  --ink-soft: #45413c;
+  --ink-3: #625d56;
+  --rule: #d9d3c8;
+  --line-strong: #c3bcb0;
   /* Borders of inputs, toggles and chips: at least 3:1 against surface and paper. */
-  --control-border: #8a857b;
-  --highlight: #ffe14d;
-  --highlight-ink: #23211d;
-  --focus: #2b4fb3;
-  --supported: #1e6b45;
-  --partly: #8a4f00;
-  --against: #a8261d;
-  --unsure: #57524a;
+  --control-border: #7a746b;
+  --accent: #ffd23f;
+  --on-accent: #151413;
+  /* Yellow fails as text on the light canvas (1.2:1), so text and focus use a dark amber. */
+  --accent-ink: #7a5600;
+  --accent-soft: #fbefc0;
+  --highlight: #ffd23f;
+  --highlight-ink: #151413;
+  --focus: #7a5600;
+  --supported: #146c35;
+  --partly: #92400e;
+  --against: #b91c1c;
+  --unsure: #45413c;
   --disagree: #6236a0;
-  --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
-  --serif: "Source Serif 4", Georgia, serif;
+  --paint-1: #fff4cc;
+  --paint-2: #ffd23f;
+  --paint-3: #f6b21f;
+  --paint-4: #e8960c;
+  --paint-5: #fff8e0;
+  --display: "Space Grotesk", system-ui, sans-serif;
+  --sans: "DM Sans", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
   --step--1: 0.875rem;
   --step-0: 1rem;
   --step-1: 1.1875rem;
@@ -38,20 +55,34 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #1a1916;
-  --surface: #22211d;
-  --ink: #ece8df;
-  --ink-soft: #b9b3a6;
-  --rule: #34322c;
-  --control-border: #8a8478;
+  --paper: #0e0d0c;
+  --canvas: #0e0d0c;
+  --surface: #171614;
+  --subtle: #211f1c;
+  --ink: #ede9e2;
+  --ink-soft: #b8b1a6;
+  --ink-3: #9a9389;
+  --rule: #2d2a26;
+  --line-strong: #3e3a35;
+  --control-border: #6e6a62;
+  --accent: #ffd23f;
+  --on-accent: #151413;
+  --accent-ink: #ffd23f;
+  --accent-soft: #2a2209;
+  /* A deep amber stroke with light ink: a bright stroke would leave dark gaps under light text. */
   --highlight: #5c4d0c;
   --highlight-ink: #fff6cf;
-  --focus: #8fb0ff;
+  --focus: #ffd23f;
   --supported: #6cc796;
   --partly: #e3a64f;
   --against: #f08a80;
-  --unsure: #b9b3a6;
+  --unsure: #b8b1a6;
   --disagree: #bb98f2;
+  --paint-1: #2a2209;
+  --paint-2: #8a6a0c;
+  --paint-3: #6b5208;
+  --paint-4: #4a3906;
+  --paint-5: #3a2d07;
 }
 
 *,
@@ -67,6 +98,16 @@ body {
   font-family: var(--sans);
   font-size: var(--step-0);
   line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.92em;
 }
 
 :focus-visible {
@@ -98,8 +139,120 @@ body {
   left: 1rem;
   top: 1rem;
   background: var(--surface);
+  color: var(--ink);
+  border-radius: 8px;
   padding: 0.5rem 0.75rem;
-  z-index: 10;
+  z-index: 30;
+}
+
+/* The floating header, shared by the landing page and the app. */
+.topbar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  max-width: 75rem;
+  margin: 12px auto 0;
+  padding: 0 12px;
+}
+
+.topbar-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 56px;
+  padding: 0 8px 0 18px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--canvas) 85%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.12rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.wordmark svg {
+  flex: none;
+}
+
+.topbar .anchors {
+  display: flex;
+  gap: 26px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.topbar .anchors a,
+.topbar .quiet-link {
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.topbar .anchors a:hover,
+.topbar .quiet-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Buttons: a filled yellow pill with dark ink, or an ink pill. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.btn.fill {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: color-mix(in srgb, var(--on-accent) 22%, var(--accent));
+}
+
+.btn.fill:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--canvas);
+}
+
+.btn.small {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 0.95rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
 }
 
 .page {
@@ -120,13 +273,16 @@ body {
 }
 
 .masthead h1 {
-  font-size: var(--step-3);
-  line-height: 1.15;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(2.25rem, 5vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
   margin: 0;
 }
 
 .masthead p {
-  margin: 0.5rem 0 0;
+  margin: 0.75rem 0 0;
   color: var(--ink-soft);
   font-size: var(--step-1);
   max-width: 36rem;
@@ -148,15 +304,24 @@ body {
   display: flex;
   align-items: baseline;
   gap: 0.6rem;
-  font-size: var(--step-2);
-  line-height: 1.2;
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  font-size: 1.75rem;
+  line-height: 1.1;
   margin: 0 0 1.25rem;
 }
 
 .step-number {
-  font-family: var(--serif);
-  color: var(--ink-soft);
-  font-weight: 400;
+  display: inline-grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.6em;
+  transform: translateY(-0.15em);
 }
 
 .segmented {
@@ -164,9 +329,10 @@ body {
   display: inline-flex;
   flex-wrap: wrap;
   border: 1px solid var(--control-border);
-  border-radius: 6px;
+  border-radius: 999px;
   padding: 0.2rem;
   margin: 0 0 1rem;
+  background: var(--surface);
 }
 
 .segmented legend {
@@ -194,8 +360,11 @@ body {
 }
 
 .segmented label {
-  padding: 0.4rem 0.9rem;
-  border-radius: 4px;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
 }
 
 .segmented input:checked + label {
@@ -208,8 +377,13 @@ body {
   outline-offset: 2px;
 }
 
+/* The sample label: the same yellow-soft pill tone the landing page uses for "sample". */
 .note {
   margin: 0 0 0.5rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  border: 1px solid var(--rule);
 }
 
 .quiet {
@@ -224,8 +398,8 @@ body {
 
 .field > span {
   display: block;
-  font-weight: 700;
-  margin-bottom: 0.25rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
 }
 
 .field input,
@@ -235,20 +409,21 @@ body {
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--control-border);
-  border-radius: 4px;
-  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
 }
 
 .field textarea.document {
-  font-family: var(--serif);
   font-size: 1.0625rem;
   line-height: 1.65;
   min-height: 16rem;
   resize: vertical;
+  border-radius: 16px;
+  padding: 1rem 1.1rem;
 }
 
 .field textarea[readonly] {
-  background: transparent;
+  background: var(--surface);
 }
 
 .key-row {
@@ -264,12 +439,19 @@ body {
 }
 
 .button {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid color-mix(in srgb, var(--on-accent) 22%, var(--accent));
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0.55rem 1.4rem;
+  font-weight: 600;
+}
+
+.button:hover:not(:disabled) {
   background: var(--ink);
+  border-color: var(--ink);
   color: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: 4px;
-  padding: 0.6rem 1.2rem;
-  font-weight: 700;
 }
 
 .button:disabled {
@@ -294,18 +476,15 @@ body {
 }
 
 .claims li {
-  font-family: var(--serif);
   margin-bottom: 0.5rem;
 }
 
-/* Citation labels carry years, so they use the serif, whose zero is plain. */
 .chip {
   display: inline-block;
-  font-family: var(--serif);
   font-size: var(--step--1);
   border: 1px solid var(--control-border);
-  border-radius: 4px;
-  padding: 0 0.45rem;
+  border-radius: 999px;
+  padding: 0 0.6rem;
   margin-left: 0.4rem;
   color: var(--ink-soft);
 }
@@ -321,11 +500,10 @@ body {
   padding: 0.9rem 0;
 }
 
-.sources .raw {
-  font-family: var(--serif);
-}
-
 h3 {
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: -0.015em;
   font-size: var(--step-1);
   margin: 1.5rem 0 0.5rem;
 }
@@ -358,7 +536,7 @@ h3 {
 .verdict {
   margin: 0;
   font-size: var(--step--1);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .verdict[data-grade="supported"] { color: var(--supported); }
@@ -371,7 +549,6 @@ h3 {
 .verdict[data-grade="source_not_reachable"] { color: var(--unsure); }
 
 .claim-text {
-  font-family: var(--serif);
   font-size: var(--step-1);
   line-height: 1.5;
   margin: 0;
@@ -401,24 +578,19 @@ h3 {
 
 .source-label .cite {
   color: var(--ink);
-}
-
-/* Citations carry years; the serif's zero is plain, the interface face's is slashed. */
-.cite {
-  font-family: var(--serif);
+  font-weight: 600;
 }
 
 /* The source text is the largest running text on the page. */
 .passage {
-  font-family: var(--serif);
-  font-size: var(--step-1);
-  line-height: 1.75;
+  font-size: 1.25rem;
+  line-height: 1.7;
   margin: 0;
   max-width: 40rem;
 }
 
 /*
- * The sentences around the quote settle from full ink to pencil just after the
+ * The sentences around the quote settle from full ink to a softer ink just after the
  * stroke lands, so the eye ends on the quote (inspired by React Bits' TrueFocus,
  * rebuilt in CSS without blur so the text stays readable).
  */
@@ -463,7 +635,6 @@ h3 {
 }
 
 .reading-note .model-reason {
-  font-family: var(--serif);
   font-style: italic;
 }
 
@@ -497,17 +668,19 @@ h3 {
   /* The sentence stays beside its sources while a reader scrolls through them. */
   .result-head {
     position: sticky;
-    top: 1.5rem;
+    top: 5.5rem;
     align-self: start;
   }
 }
 
 .footer-panel {
-  border-top: 1px solid var(--rule);
   margin-top: 1rem;
-  padding-top: 1.25rem;
+  padding: 1.25rem 1.5rem;
   max-width: var(--measure);
   font-size: var(--step--1);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
 }
 
 .footer-panel dl {
@@ -518,7 +691,7 @@ h3 {
 }
 
 .footer-panel dt {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .footer-panel dd {
@@ -554,13 +727,31 @@ h3 {
   background: none;
   border: 1px solid var(--control-border);
   color: var(--ink-soft);
-  border-radius: 4px;
-  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
   font-size: var(--step--1);
 }
 
 .theme-toggle[aria-pressed="true"] {
   color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .topbar .anchors {
+    display: none;
+  }
+  .topbar-in {
+    padding-left: 14px;
+  }
+  .topbar-end {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar .quiet-link {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
