@@ -69,7 +69,7 @@ A sample run, labelled on screen as a synthetic hand-written example, shows ever
 
 - TypeScript, React and Vite, built as a static site; Vitest and Testing Library for tests; ESLint and type-checking in GitHub Actions on every push.
 - Europe PMC REST API and OpenAlex API for source text; OpenRouter chat completions API for the model.
-- The highlighter stroke is adapted from Magic UI's MIT-licensed Highlighter component and draws with rough-notation (MIT). Fonts are Atkinson Hyperlegible and Source Serif 4 (SIL OFL), bundled.
+- The highlighter stroke is adapted from Magic UI's MIT-licensed Highlighter component and draws with rough-notation (MIT). Fonts are Space Grotesk, DM Sans and JetBrains Mono (SIL OFL), bundled.
 - AI coding agents built this project, directed by Kesh, who chose the idea, the rules it follows and what ships.
   Tools used on this repository: Fable 5.2 as the planner (briefs, tracking, checking reports, pushing and merging pull requests; it wrote no project code); Claude Opus 5.5 subagents as the lead that wrote the specification and built the app, as fixers for review findings, and for the submission checks, screenshots and demo video; Codex (GPT 6.1 Sol) for fixes to review findings in two review rounds; Antigravity (Gemini 4 Argon) for one adversarial read of the finished build, reading only; CodeRabbit for automated review of every pull request.
 

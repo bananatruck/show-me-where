@@ -121,7 +121,7 @@ function SourceCheck({
   );
 }
 
-function ResultItem({
+export function ResultItem({
   result,
   references,
   sources,
@@ -190,18 +190,25 @@ export function Results({
           />
         ))}
       </ol>
-      <div className="footer-panel">
-        <dl>
-          <dt>The app checked</dt>
-          <dd>Every quote is one or more whole sentences found word for word in the source text it fetched or you pasted. Quotes that fail are discarded.</dd>
-          <dt>The app did not check</dt>
-          <dd>Whether a sentence really backs your claim. That is the model's reading; the warnings point at numbers, negations and hedges worth a second look.</dd>
-          <dt>Model</dt>
-          <dd>{report.modelLabel}</dd>
-          <dt>Outside services called</dt>
-          <dd>{services.length === 0 ? "None" : services.join(", ")}</dd>
-        </dl>
-      </div>
+      <CheckSummary modelLabel={report.modelLabel} services={services} />
     </>
+  );
+}
+
+/** What the app checked and did not check, the model, and every outside service the run called. */
+export function CheckSummary({ modelLabel, services }: { modelLabel: string; services: readonly string[] }) {
+  return (
+    <div className="footer-panel">
+      <dl>
+        <dt>The app checked</dt>
+        <dd>Every quote is one or more whole sentences found word for word in the source text it fetched or you pasted. Quotes that fail are discarded.</dd>
+        <dt>The app did not check</dt>
+        <dd>Whether a sentence really backs your claim. That is the model's reading; the warnings point at numbers, negations and hedges worth a second look.</dd>
+        <dt>Model</dt>
+        <dd>{modelLabel}</dd>
+        <dt>Outside services called</dt>
+        <dd>{services.length === 0 ? "None" : services.join(", ")}</dd>
+      </dl>
+    </div>
   );
 }
