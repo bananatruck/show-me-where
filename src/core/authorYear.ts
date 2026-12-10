@@ -112,8 +112,18 @@ function resolve(group: CitedGroup, year: string, refs: readonly Reference[]): n
   return candidates.length === 1 ? (candidates[0]?.number ?? null) : null;
 }
 
+const AS_CITED_IN = /,\s*as cited in\s+/i;
+
 /** Splits "Lee et al., 2019a, 2019b, p. 4" into authors and years, or null if not a citation. */
 function readPart(part: string): { group: CitedGroup; years: string[] } | null {
+  // APA cites a source known only through another as "Rabbitt, 1982, as cited in Lyon et al., 2014", or
+  // "Rabbitt (1982, as cited in Lyon et al., 2014)"; only the source that was read is in the list.
+  const via = AS_CITED_IN.exec(part);
+  if (via) {
+    const original = part.slice(0, via.index).trim();
+    const read = readPart(part.slice(via.index + via[0].length).trim());
+    return read && (YEAR_ONLY.test(original) || readPart(original) !== null) ? read : null;
+  }
   const tokens = part.split(",").map((t) => t.trim());
   const firstYear = tokens.findIndex((t) => YEAR_ONLY.test(t));
   if (firstYear < 1) return null;

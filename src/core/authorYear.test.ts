@@ -149,6 +149,23 @@ describe("findAuthorYearCitations", () => {
     expect(unresolved).toEqual(["Lee et al., 2019"]);
   });
 
+  it("reads a source cited through another as the one that was read", () => {
+    const sentence = "Sleep helps memory (Rabbitt, 1982, as cited in Smith & Jones, 2020).";
+    expect(findAuthorYearCitations(sentence, refs)).toEqual({
+      citations: [{ start: 18, end: sentence.length - 1, refs: [1], narrative: false }],
+      unresolved: [],
+    });
+    const narrative = "Rabbitt (1982, as cited in Smith & Jones, 2020) found that sleep helps.";
+    expect(findAuthorYearCitations(narrative, refs)).toEqual({
+      citations: [{ start: 7, end: narrative.indexOf(")") + 1, refs: [1], narrative: false }],
+      unresolved: [],
+    });
+    expect(findAuthorYearCitations("It rose (Rabbitt, 1982, as cited in Brown, 2018).", refs)).toEqual({
+      citations: [],
+      unresolved: ["Brown, 2018"],
+    });
+  });
+
   it("ignores parentheses that are not citations", () => {
     expect(findAuthorYearCitations("In spring (in 2020) it rose (n = 40).", refs)).toEqual({
       citations: [],
