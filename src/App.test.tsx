@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { REASONS } from "./core/grading";
+import invalidKey from "./fixtures/openrouter/invalid-key.recorded.json";
 import { SAMPLE_RUN } from "./fixtures/sample";
 
 afterEach(() => {
@@ -195,6 +196,22 @@ describe("App", () => {
     expect(alert).toContain("OpenRouter rejected the key (HTTP 401)");
     expect(alert).toContain("Already contacted in this run: OpenRouter google/gemma-4-31b-it:free.");
     expect(alert).not.toContain("nothing was graded");
+  });
+
+  it("ends the rejected-key message with one full stop when the provider's own message has one", async () => {
+    vi.spyOn(window, "fetch").mockResolvedValue(
+      new Response(JSON.stringify(invalidKey.body), { status: invalidKey.status }),
+    );
+    render(<App />);
+    goLive("First claim holds [1].\nReferences\n[1] First source.");
+    fireEvent.change(screen.getByLabelText("OpenRouter key"), { target: { value: "k" } });
+    fireEvent.click(screen.getByRole("button", { name: "Find claims" }));
+    fireEvent.change(screen.getByLabelText("Source text for [1]"), {
+      target: { value: "The first source says the first claim holds." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Check claims" }));
+    const alert = (await screen.findByRole("alert")).textContent ?? "";
+    expect(alert).toContain("OpenRouter rejected the key (HTTP 401): User not found. Check the key and try again.");
   });
 
   it("moves focus to each new step and announces the verified quote to screen readers", async () => {

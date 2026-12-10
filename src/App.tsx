@@ -187,12 +187,14 @@ export function App() {
       if (!live()) return;
       setProgress("");
       const message = e instanceof Error ? e.message : String(e);
+      // The provider's own message may already end a sentence, as OpenRouter's "User not found." does.
+      const sentence = /[.!?]$/.test(message) ? message : `${message}.`;
       const contacted =
         called.size > 0 ? ` Already contacted in this run: ${[...called].join(", ")}.` : "";
       setError(
         e instanceof ProviderError && e.kind === "auth"
-          ? `${message}. Check the key and try again. No results are shown.${contacted}`
-          : `${message}${contacted}`,
+          ? `${sentence} Check the key and try again. No results are shown.${contacted}`
+          : `${sentence}${contacted}`,
       );
     } finally {
       if (live()) setBusy(false);
