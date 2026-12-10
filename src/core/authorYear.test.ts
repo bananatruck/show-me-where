@@ -284,6 +284,27 @@ describe("narrative readings", () => {
     expect(findAuthorYearCitations("Recently Brown (2018) found it.", refs).citations[0]?.refs).toEqual([1]);
   });
 
+  it.each([
+    "As Brown (2018) found, it held.",
+    "Like Brown (2018), we found it.",
+    "Unlike Brown (2018), we found it.",
+    "While Brown (2018) found it, others did not.",
+    "Although Brown (2018) found it, others did not.",
+    "When Brown (2018) tested it, it held.",
+    "Since Brown (2018) found it, it held.",
+    "Following Brown (2018), we found it.",
+    "Both Brown (2018) and others found it.",
+    "But Brown (2018) found it.",
+    "And Brown (2018) found it.",
+    "Only Brown (2018) found it.",
+  ])("drops a sentence-opening word before a narrative citation: %j", (sentence) => {
+    const refs = parseAuthorYearReferences("Brown, K. (2018). A study.");
+    expect(findAuthorYearCitations(sentence, refs)).toEqual({
+      citations: [{ start: sentence.indexOf("Brown"), end: sentence.indexOf(")") + 1, refs: [1], narrative: true }],
+      unresolved: [],
+    });
+  });
+
   it("drops an opening The, but still prefers a group name that starts with The", () => {
     const refs = parseAuthorYearReferences(
       ["Smith, A., & Jones, B. (2020). Two authors.", "The Lancet Commission. (2021). A report."].join("\n"),

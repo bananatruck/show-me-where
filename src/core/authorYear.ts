@@ -141,11 +141,21 @@ const NARRATIVE = new RegExp(
 );
 const NAME_WORD_START = new RegExp(NAME_WORD, "gu");
 
-/** Words that can open a sentence before a narrative citation, as in "Recently Brown (2018)". */
+/**
+ * Words that can open a sentence before a narrative citation, as in "Recently Brown (2018)" or
+ * "As Brown (2018) found": adverbs, conjunctions and prepositions, none of them a likely surname.
+ */
 const LEAD_INS = new Set(
-  "the recently however also similarly likewise later earlier previously moreover furthermore notably additionally thus hence indeed conversely finally first second third then still yet in by for".split(
-    " ",
-  ),
+  [
+    "the recently however also similarly likewise later earlier previously moreover furthermore notably additionally",
+    "thus hence indeed conversely finally first second third then still yet in by for",
+    "as like unlike while whilst although though when whereas since because after before following both",
+    "and but so only even if unless once where here today now instead nevertheless nonetheless therefore",
+    "consequently accordingly importantly interestingly surprisingly specifically overall again besides meanwhile",
+    "subsequently initially originally",
+  ]
+    .join(" ")
+    .split(" "),
 );
 
 /**
