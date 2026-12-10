@@ -154,6 +154,15 @@ describe("warningsFor", () => {
     expect(warningsFor("A rise of 7 points.", "A rise of 7, then 9.")).toEqual([]);
   });
 
+  it("reads a number the same with or without thousands separators", () => {
+    expect(warningsFor("About 1,200 students took part.", "In total, 1200 students took part.")).toEqual([]);
+    expect(warningsFor("About 1200 students took part.", "In total, 1,200 students took part.")).toEqual([]);
+    expect(warningsFor("Costs fell by 1,250,000.5 dollars.", "Costs fell by 1250000.5 dollars.")).toEqual([]);
+    expect(warningsFor("About 12,000 students took part.", "In total, 1,200 students took part.")).toEqual([
+      "The claim says 12,000, which is not in the quoted sentence.",
+    ]);
+  });
+
   it("flags a second negation even when the claim shares the first", () => {
     expect(
       warningsFor("Patients with no prior therapy improved.", "Patients with no prior therapy did not improve."),

@@ -221,11 +221,18 @@ function extraPhrases(claim: string, evidence: string, phrases: readonly string[
  * same number with "%". Tokens are compared, so no pattern is built from input.
  */
 function containsNumber(text: string, number: string): boolean {
+  const wanted = withoutGrouping(number);
   for (const token of text.match(NUMBER) ?? []) {
-    if (token === number) return true;
-    if (!number.endsWith("%") && token === `${number}%`) return true;
+    const found = withoutGrouping(token);
+    if (found === wanted) return true;
+    if (!wanted.endsWith("%") && found === `${wanted}%`) return true;
   }
   return false;
+}
+
+/** "1,200" and "1200" are one number: commas come out only when every group after the first has three digits. */
+function withoutGrouping(token: string): string {
+  return /^-?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?$/.test(token) ? token.replace(/,/g, "") : token;
 }
 
 /**
