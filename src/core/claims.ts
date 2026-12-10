@@ -418,6 +418,7 @@ export function extractClaims(
       id: `c${claims.length + 1}`,
       text,
       sentence,
+      bareText: tidy(removeSpans(sentence, citations)),
       refs: [...new Set(citations.flatMap((c) => c.refs))].sort((a, b) => a - b),
       unresolved: [...new Set(found.unresolved)],
     });

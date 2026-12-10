@@ -187,7 +187,7 @@ describe("extractClaims", () => {
     );
     const sentence = "Smith (2020, 2021) found an improvement.";
     expect(extractClaims(sentence, "author_year", references)).toEqual({
-      claims: [{ id: "c1", text: sentence, sentence, refs: [1, 2], unresolved: [] }],
+      claims: [{ id: "c1", text: sentence, sentence, bareText: "found an improvement.", refs: [1, 2], unresolved: [] }],
       uncited: [],
       unresolved: [],
     });
@@ -202,6 +202,7 @@ describe("extractClaims", () => {
           id: "c1",
           text: "Sleep improves memory.",
           sentence: "Sleep improves memory [1].",
+          bareText: "Sleep improves memory.",
           refs: [1],
           unresolved: [],
         },
@@ -209,6 +210,7 @@ describe("extractClaims", () => {
           id: "c2",
           text: "Naps help too.",
           sentence: "Naps help too [2, 3].",
+          bareText: "Naps help too.",
           refs: [2, 3],
           unresolved: [],
         },
@@ -247,6 +249,7 @@ describe("extractClaims", () => {
           id: "c1",
           text: "Smith and Jones (2020) found that sleep improves memory.",
           sentence: "Smith and Jones (2020) found that sleep improves memory.",
+          bareText: "found that sleep improves memory.",
           refs: [1],
           unresolved: [],
         },
@@ -254,6 +257,7 @@ describe("extractClaims", () => {
           id: "c2",
           text: "Naps also help recall.",
           sentence: "Naps also help recall (Lee et al., 2019, p. 4; Smith & Jones, 2020).",
+          bareText: "Naps also help recall.",
           refs: [1, 2],
           unresolved: [],
         },

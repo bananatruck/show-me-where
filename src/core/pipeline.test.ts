@@ -192,6 +192,36 @@ describe("runCheck", () => {
     expect(report.results[0]?.headline).toBe("not_every_source_backs_it");
   });
 
+  it("does not read a narrative citation's author or year as part of the claim", async () => {
+    const analysis = analyzeText(
+      [
+        "Fernsby (2021) found that a consistent wake time improves grades.",
+        "Okafor and Lind (2020) showed that naps improve recall.",
+        "",
+        "References",
+        "Fernsby, K. (2021). Wake times. Reports, 5, 41-50.",
+        "Okafor, A., & Lind, B. (2020). Naps. Sleep, 1, 1-9.",
+      ].join("\n"),
+    );
+    const wake = "Students with a consistent wake time earned higher grades.";
+    const unrelated = "Okafor and Lind recruited volunteers in 2020.";
+    const report = await runCheck(
+      analysis,
+      {
+        1: { status: "ok", text: wake, origin: "pasted" },
+        2: { status: "ok", text: unrelated, origin: "pasted" },
+      },
+      createReplayProvider({
+        "c1:1": JSON.stringify({ grade: "supported", evidence: wake, reason: "r" }),
+        "c2:2": JSON.stringify({ grade: "supported", evidence: unrelated, reason: "r" }),
+      }),
+    );
+    // The year 2021 is the citation's, not a number the sentence claims.
+    expect(report.results[0]?.perSource[0]?.judgement.warnings).toEqual([]);
+    // Sharing only the authors' names and the citation year is sharing no key word with the claim.
+    expect(report.results[1]?.perSource[0]?.judgement.reason).toBe(REASONS.noSharedWords);
+  });
+
   it("stops calling the model once the run is no longer current", async () => {
     const analysis = analyzeText("A holds here [1]. B holds here [1].\nReferences\n[1] X.");
     let current = true;

@@ -37,6 +37,12 @@ export interface Claim {
   text: string;
   /** The sentence exactly as it appeared in the input. */
   sentence: string;
+  /**
+   * The sentence with every citation removed, narrative ones too, as in "found that sleep helps." for
+   * "Smith (2020) found that sleep helps.". The app's own checks on a quote compare it with this, because
+   * a cited author's name or year is not something the sentence claims.
+   */
+  bareText: string;
   /** Reference numbers this sentence cites, in ascending order. */
   refs: number[];
   /** Citations in this sentence that match nothing in the reference list, such as "[3]". */

@@ -140,5 +140,6 @@ async function judgeOne(
     const message = error instanceof Error ? error.message : String(error);
     return appVerdict("check_failed", `The model call failed: ${message}`);
   }
-  return judgeReply(raw, source.text, claim.text);
+  // The model reads the sentence as the student wrote it; the app's checks leave out the citations.
+  return judgeReply(raw, source.text, claim.bareText);
 }
