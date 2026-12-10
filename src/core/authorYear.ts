@@ -88,8 +88,11 @@ interface CitedGroup {
   etAl: boolean;
 }
 
+/** A possessive after the last name, as in "Brown's (2018) study", "Jones' (2020) review" or "Lee et al.'s (2019)". */
+const POSSESSIVE = /(?:['\u2018\u2019]s|(?<=s)['\u2018\u2019])$/u;
+
 function readAuthors(text: string): CitedGroup | null {
-  const authors = text.replace(PREFIX, "").trim();
+  const authors = text.replace(PREFIX, "").trim().replace(POSSESSIVE, "");
   if (!STARTS_LIKE_A_NAME.test(authors) || authors.split(/\s+/).length > 8) return null;
   const etAl = /\s+et al\.?$/.test(authors);
   const names = authors.replace(/\s+et al\.?$/, "").split(/\s+(?:&|and)\s+/);
@@ -147,7 +150,7 @@ const NAME_WORD = String.raw`(?:${PARTICLE}\s+)*\p{Lu}[\p{L}\p{M}'\u2018\u2019\-
 const NAME_RUN = String.raw`${NAME_WORD}(?:\s+${NAME_WORD}){0,5}`;
 // Every pattern fragment is a constant; no input text is interpolated.
 const NARRATIVE = new RegExp(
-  String.raw`(?<![\p{L}\p{M}\p{N}'\u2018\u2019\-])(${NAME_RUN}(?:\s+(?:&|and)\s+${NAME_RUN}|\s+et al\.)?)\s+\((${YEAR}(?:,\s*${YEAR})*)(?:,\s*pp?\.\s*[^)]+)?\)`,
+  String.raw`(?<![\p{L}\p{M}\p{N}'\u2018\u2019\-])(${NAME_RUN}(?:\s+(?:&|and)\s+${NAME_RUN}|\s+et al\.(?:['\u2018\u2019]s)?)?)\s+\((${YEAR}(?:,\s*${YEAR})*)(?:,\s*pp?\.\s*[^)]+)?\)`,
   "gu",
 );
 const NAME_WORD_START = new RegExp(NAME_WORD, "gu");

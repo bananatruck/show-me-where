@@ -331,6 +331,25 @@ describe("narrative readings", () => {
     });
   });
 
+  it.each([
+    ["Brown's (2018) study found it.", [1]],
+    ["Brown\u2019s (2018) study found it.", [1]],
+    ["In Brown's (2018) study, it held.", [1]],
+    ["Smith and Jones' (2020) review found it.", [2]],
+    ["Lee et al.'s (2019) trial found it.", [3]],
+  ])("reads a possessive narrative citation: %j", (sentence, cited) => {
+    const refs = parseAuthorYearReferences(
+      [
+        "Brown, K. (2018). A study.",
+        "Smith, A., & Jones, B. (2020). A review.",
+        "Lee, C., Park, D., & Kim, E. (2019). A trial.",
+      ].join("\n"),
+    );
+    const { citations, unresolved } = findAuthorYearCitations(sentence, refs);
+    expect(unresolved).toEqual([]);
+    expect(citations.map((c) => [c.refs, c.narrative])).toEqual([[cited, true]]);
+  });
+
   it("drops an opening The, but still prefers a group name that starts with The", () => {
     const refs = parseAuthorYearReferences(
       ["Smith, A., & Jones, B. (2020). Two authors.", "The Lancet Commission. (2021). A report."].join("\n"),
