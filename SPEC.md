@@ -215,7 +215,8 @@ If a real run with a free model is recorded later, it replaces the sample only w
 
 ## Demo script
 
-The 2 to 3 minute script with timings is in `submission/DEMO-SCRIPT.md`.
+The 2 to 3 minute script with timings for the first, silent captioned video is in `submission/DEMO-SCRIPT.md`.
+The submitted video is the narrated one described in `submission/DEVPOST.md`.
 
 ## Decisions taken by the planner, which Kesh can overrule
 

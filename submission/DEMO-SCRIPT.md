@@ -1,6 +1,8 @@
 # Demo script: Show Me Where (2 minutes 44 seconds)
 
-The submitted video is a silent screen recording with burned-in captions, made on 2026-12-01 from a local production build served under `/show-me-where/` in headless Chromium at 1440 CSS pixels wide, encoded at 1920x1080.
+This is the script of the first demo video, https://youtu.be/84WYooD9sKA, which is no longer the submitted one.
+The submitted video is now the narrated 1 minute 10 second video described under "Video" in `submission/DEVPOST.md`.
+The first video is a silent screen recording with burned-in captions, made on 2026-12-01 from a local production build served under `/show-me-where/` in headless Chromium at 1440 CSS pixels wide, encoded at 1920x1080.
 It shows the app's built-in sample run: the paragraph, the five sources and the model replies are hand-written and synthetic, and no live model call is made.
 No key was available, so live mode is shown but not run.
 The captions below are the exact caption text, with the time each one starts.
