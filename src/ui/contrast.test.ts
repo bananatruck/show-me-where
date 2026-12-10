@@ -48,6 +48,20 @@ describe("reading text", () => {
   });
 });
 
+describe("grade and warning colours", () => {
+  // Each result's grade, and its warnings, are small text in these colours on the paper (the app, the
+  // landing page's story) and on the surface (the landing page's proof blocks); --ink-3 is small text too.
+  it.each([":root", ':root[data-theme="dark"]'])("meet 4.5:1 on the paper and the surface in %s", (selector) => {
+    const t = tokens(selector);
+    for (const name of ["supported", "partly", "against", "unsure", "disagree", "ink-3"]) {
+      expect(t[name], name).toBeDefined();
+      for (const background of ["paper", "surface"]) {
+        expect(ratio(t[name] ?? "", t[background] ?? ""), `${name} on ${background}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+});
+
 describe("the yellow accent", () => {
   it.each([":root", ':root[data-theme="dark"]'])("keeps text on the yellow and the amber text at 4.5:1 in %s", (selector) => {
     const t = tokens(selector);
