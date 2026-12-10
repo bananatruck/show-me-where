@@ -95,6 +95,15 @@ describe("findAuthorYearCitations", () => {
     expect(citations.map((c) => c.refs)).toEqual([[1, 2]]);
   });
 
+  it("accepts the signals but see and see, e.g.", () => {
+    const contrary = "Sleep helps (Smith & Jones, 2020; but see Muller, n.d.).";
+    expect(findAuthorYearCitations(contrary, refs)).toEqual({
+      citations: [{ start: 11, end: contrary.length - 1, refs: [1, 5], narrative: false }],
+      unresolved: [],
+    });
+    expect(findAuthorYearCitations("Naps help (see, e.g., Lee et al., 2019a).", refs).citations[0]?.refs).toEqual([2]);
+  });
+
   it("reads several years for one author group", () => {
     const { citations } = findAuthorYearCitations("Teams agree (Lee et al., 2019a, 2019b).", refs);
     expect(citations[0]?.refs).toEqual([2, 3]);

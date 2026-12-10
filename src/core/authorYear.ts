@@ -23,7 +23,8 @@ const INITIALS = /^(?:\p{Lu}\.(?:\s*-?\s*\p{Lu}\.)*|Jr\.?|Sr\.?|\.\.\.|\u2026)$/
 const PARTICLE = String.raw`(?:van|von|der|den|de|del|della|di|da|du|la|le|ter|ten|dos|das)`;
 const STARTS_LIKE_A_NAME = new RegExp(String.raw`^(?:${PARTICLE}\s+)*\p{Lu}`, "u");
 const PAGES = /^(?:pp?\.|para\.|chap\.)\s*\S+$/;
-const PREFIX = /^(?:e\.g\.,?|i\.e\.,?|see(?:\s+also)?|cf\.|also)\s+/i;
+/** Signal words before a cited source, as in "(see Smith, 2020)", "(but see Lee, 2019)" or "(see, e.g., Kim, 2018)". */
+const PREFIX = /^(?:e\.g\.,?|i\.e\.,?|(?:but\s+)?see(?:\s+also)?(?:,\s*e\.g\.,?)?|cf\.|also)\s+/i;
 
 /** Case- and accent-insensitive key for comparing names. */
 export function matchKey(name: string): string {
