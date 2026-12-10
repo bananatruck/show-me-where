@@ -2,7 +2,7 @@
  * The sample run shown to judges with no key.
  *
  * SYNTHETIC: every text below is hand-written. The authors, sources and model
- * replies are invented to show each outcome, including one reply whose quote
+ * replies are invented to show most outcomes, including one reply whose quote
  * is not in the source. No model produced them, and the app says so on
  * screen. A recorded real run may replace it later, labelled with its model
  * and date.
@@ -25,7 +25,7 @@ function reply(grade: string, evidence: string, reason: string): string {
 export const SAMPLE_RUN: SampleRun = {
   synthetic: true,
   label:
-    "Synthetic example. The paragraph, the five sources and the model's replies were written by hand to show every outcome. No real model run is shown here.",
+    "Synthetic example. The paragraph, the five sources and the model's replies were written by hand to show most outcomes. No real model run is shown here.",
   text: [
     "Students who sleep at least seven hours score higher on memory tests (Alder & Birch, 2025).",
     "In one trial, memory scores rose by 18% after two weeks of extra sleep (Alder & Birch, 2025).",

@@ -32,7 +32,7 @@ The student ends up reading the right sentence of the right source, which is the
    The cost is that a source cited for half a sentence usually reads "partly supported" because it answers for the whole sentence.
 5. Results show the model's reading (supported, partly supported, not supported) or the app's own outcome (cannot tell, source not reachable, check failed, sources disagree), with the verified sentence highlighted in context.
 
-A sample run, labelled on screen as a synthetic hand-written example, shows every outcome with no key and no network calls.
+A sample run, labelled on screen as a synthetic hand-written example, shows most outcomes with no key and no network calls: supported, partly supported, a discarded quote, sources that disagree, cannot tell, and a source not reachable.
 
 ## AI implementation
 
