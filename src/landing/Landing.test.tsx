@@ -136,10 +136,13 @@ describe("Landing page", () => {
     expect(proofs.textContent).toContain("Hand-written replies (synthetic sample)");
   });
 
-  it("omits hackathon and coding-agent attribution from the public page", async () => {
+  it("discloses where data goes in sample and live runs", async () => {
     render(<Landing />);
     await advance(0);
     const body = document.body.textContent ?? "";
-    expect(body).not.toMatch(/SLAY HACKS|coding agents|Claude|Gemini|Antigravity/i);
+    expect(body).toContain("In the sample run, nothing leaves your browser.");
+    expect(body).toContain("Europe PMC");
+    expect(body).toContain("OpenAlex");
+    expect(body).toContain("OpenRouter");
   });
 });
