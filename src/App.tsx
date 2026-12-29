@@ -213,12 +213,18 @@ export function App() {
             Show Me Where
           </a>
           <div className="topbar-end">
-            <a className="quiet-link" href={`${import.meta.env.BASE_URL}#how`}>
+            <a className="quiet-link hide-xs" href={`${import.meta.env.BASE_URL}#how`}>
               How it works
             </a>
-            <a className="quiet-link" href={SOURCE_URL}>
+            <a className="quiet-link" href={`${import.meta.env.BASE_URL}privacy/`}>
+              Privacy
+            </a>
+            <a className="quiet-link hide-xs" href={SOURCE_URL}>
               Source code
             </a>
+            <button type="button" className="theme-toggle" onClick={toggleTheme} aria-pressed={theme === "dark"}>
+              Dark theme
+            </button>
           </div>
         </div>
       </header>
@@ -403,10 +409,9 @@ export function App() {
           )}
         </main>
         <footer className="site-footer quiet">
+          <a href={`${import.meta.env.BASE_URL}privacy/`}>Privacy</a>
           <a href={`${import.meta.env.BASE_URL}THIRD_PARTY_NOTICES.txt`}>Licences and third-party notices</a>
-          <button type="button" className="theme-toggle" onClick={toggleTheme} aria-pressed={theme === "dark"}>
-            Dark theme
-          </button>
+          <a href={SOURCE_URL}>Source code</a>
         </footer>
       </div>
     </>

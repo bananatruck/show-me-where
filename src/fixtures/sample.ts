@@ -1,5 +1,5 @@
 /**
- * The sample run shown to judges with no key.
+ * The sample run shown to visitors with no key.
  *
  * SYNTHETIC: every text below is hand-written. The authors, sources and model
  * replies are invented to show most outcomes, including one reply whose quote

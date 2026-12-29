@@ -364,4 +364,10 @@ describe("App", () => {
     expect(screen.getByLabelText("Source text for [1]")).toHaveProperty("value", "Replacement source text.");
   });
 
+  it("links to the privacy page from the app", () => {
+    render(<App />);
+    const links = screen.getAllByRole("link", { name: "Privacy" });
+    expect(links.length).toBeGreaterThanOrEqual(1);
+    for (const link of links) expect(link.getAttribute("href")).toMatch(/\/privacy\/$/);
+  });
 });
