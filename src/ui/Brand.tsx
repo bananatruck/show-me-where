@@ -10,11 +10,3 @@ export function Mark({ size = 22 }: { size?: number }) {
 }
 
 export const SOURCE_URL = "https://github.com/bananatruck/show-me-where";
-
-export function ArrowIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-      <path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}

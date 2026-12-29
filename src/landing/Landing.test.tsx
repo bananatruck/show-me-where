@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 describe("Landing page", () => {
-  it("renders the hero and leads to the app in one click", async () => {
+  it("renders the hero and leads to the app and privacy page in one click", async () => {
     render(<Landing />);
     await advance(0);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Know your sources say what you wrote");
@@ -53,6 +53,7 @@ describe("Landing page", () => {
     expect(tryIt?.getAttribute("href")).toMatch(/\/app\/$/);
     for (const link of links) expect(link.getAttribute("href")).toBe(tryIt?.getAttribute("href"));
     expect(screen.getByRole("link", { name: "Open the app" }).getAttribute("href")).toBe(tryIt?.getAttribute("href"));
+    expect(screen.getByRole("link", { name: "Read the privacy page" }).getAttribute("href")).toMatch(/\/privacy\/$/);
   });
 
   it("labels the product in the hero as synthetic sample data", async () => {
@@ -99,6 +100,22 @@ describe("Landing page", () => {
     expect(demo().getAttribute("data-phase")).toBe("claims");
   });
 
+  it("lets a reader click any cited claim in the draft to inspect its result directly", async () => {
+    mockReducedMotion(false);
+    render(<Landing />);
+    await advance(0);
+    const napClaim = within(demo()).getByRole("button", { name: /Short afternoon naps improve recall/ });
+    fireEvent.click(napClaim);
+    expect(demo().getAttribute("data-phase")).toBe("inspect");
+    expect(demo().querySelector("s")?.textContent).toContain("Supported, quoting");
+    // Stays on the chosen claim instead of auto-advancing.
+    await advance(30_000);
+    expect(demo().getAttribute("data-phase")).toBe("inspect");
+    const caffeineClaim = within(demo()).getByRole("button", { name: "Claim 4" });
+    fireEvent.click(caffeineClaim);
+    expect(demo().textContent).toContain("Sources disagree");
+  });
+
   it("shows a still of the last step under reduced motion", async () => {
     mockReducedMotion(true);
     render(<Landing />);
@@ -117,5 +134,12 @@ describe("Landing page", () => {
     expect(proofs.querySelector("s")?.textContent).toContain("Supported, quoting");
     expect(proofs.textContent).toContain("Sources disagree");
     expect(proofs.textContent).toContain("Hand-written replies (synthetic sample)");
+  });
+
+  it("omits hackathon and coding-agent attribution from the public page", async () => {
+    render(<Landing />);
+    await advance(0);
+    const body = document.body.textContent ?? "";
+    expect(body).not.toMatch(/SLAY HACKS|coding agents|Claude|Gemini|Antigravity/i);
   });
 });

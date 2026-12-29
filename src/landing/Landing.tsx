@@ -1,21 +1,13 @@
 import { useEffect, useState } from "react";
-import { ArrowIcon, Mark, SOURCE_URL } from "../ui/Brand";
-import { HEADLINE_TEXT, CheckSummary, ResultItem } from "../ui/Results";
+import { Mark, SOURCE_URL } from "../ui/Brand";
+import { CheckSummary, ResultItem } from "../ui/Results";
+import { SummitsFooter } from "../ui/SummitsFooter";
 import { HIGHLIGHT, applyTheme, initialTheme, type Theme } from "../ui/theme";
 import { HeroDemo } from "./HeroDemo";
-import { PaintPanel } from "./PaintPanel";
 import { useReducedMotion, useSample } from "./useSample";
 
 const APP = `${import.meta.env.BASE_URL}app/`;
-
-const TAGS = [
-  "APA author-year citations",
-  "Numbered citations",
-  "Open-access full text",
-  "Abstracts",
-  "Sources you paste",
-  "Number and negation warnings",
-];
+const PRIVACY = `${import.meta.env.BASE_URL}privacy/`;
 
 export function Landing() {
   const outcome = useSample();
@@ -34,14 +26,17 @@ export function Landing() {
   }
 
   const results = outcome?.report.results ?? [];
-  const story = results[1];
-  const storyCheck = story?.perSource[0]?.judgement;
   const proof = (index: number) => {
     const result = results[index];
     if (!result || !outcome) return null;
     return (
       <ol className="results">
-        <ResultItem result={result} references={outcome.analysis.references} sources={outcome.sources} highlight={highlight} />
+        <ResultItem
+          result={result}
+          references={outcome.analysis.references}
+          sources={outcome.sources}
+          highlight={highlight}
+        />
       </ol>
     );
   };
@@ -63,17 +58,20 @@ export function Landing() {
                 <a href="#how">How it works</a>
               </li>
               <li>
-                <a href="#example">Example</a>
+                <a href="#limits">Limits</a>
               </li>
               <li>
-                <a href="#limits">Limits</a>
+                <a href={PRIVACY}>Privacy</a>
+              </li>
+              <li>
+                <a href={SOURCE_URL}>Source code</a>
               </li>
             </ul>
           </nav>
           <div className="topbar-end">
-            <a className="quiet-link" href={SOURCE_URL}>
-              Source code
-            </a>
+            <button type="button" className="theme-toggle" onClick={toggleTheme} aria-pressed={theme === "dark"}>
+              Dark theme
+            </button>
             <a className="btn fill small" href={APP}>
               Open the app
             </a>
@@ -83,57 +81,49 @@ export function Landing() {
 
       <main id="main" className="landing">
         <section className="hero wrap" aria-labelledby="hero-h">
-          <div className="hero-left">
-            <p className="pill status-pill">
-              <span className="dot" aria-hidden="true" />
-              The sample run needs no key
-            </p>
+          <div className="hero-copy">
             <h1 id="hero-h">Know your sources say what you wrote</h1>
-          </div>
-          <div className="hero-right">
-            <p>
-              Paste a paragraph with its references and see, for every claim, the sentence in the source that backs it,
-              highlighted where it sits.
+            <p className="hero-lead">
+              Paste a paragraph with its references and see, for every cited claim, the exact sentence in the source
+              that backs it, highlighted in context. If no real sentence backs a grade, the grade is thrown away and
+              you see "cannot tell".
             </p>
-            <p>If no real sentence backs a grade, the grade is thrown away and you see "cannot tell".</p>
-            <a className="btn fill" href={APP}>
-              Try the sample <ArrowIcon />
-            </a>
+            <div className="hero-actions">
+              <a className="btn fill" href={APP}>
+                Try the sample
+              </a>
+              <a className="btn outline" href={PRIVACY}>
+                How data stays local
+              </a>
+            </div>
           </div>
-          <ul className="tags" aria-label="What it reads">
-            {TAGS.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
         </section>
 
         <section
-          className="art wrap"
+          className="sheet-wrap wrap"
           aria-label="The app checking its synthetic sample, live in this page"
         >
-          <div className="paint-panel">
-            <PaintPanel />
-            <HeroDemo outcome={outcome} reduced={reduced} highlight={highlight} />
-          </div>
+          <HeroDemo outcome={outcome} reduced={reduced} highlight={highlight} />
         </section>
 
         <section className="facts wrap" aria-label="What is true of every check">
           <div className="fact">
-            <h2>The quote must really be there</h2>
+            <h2>The quote must exist</h2>
             <p>A grade is kept only if its quote is one or more whole sentences found word for word in the source.</p>
           </div>
           <div className="fact">
             <h2>The sample sends nothing</h2>
-            <p>The sample run needs no key and makes no network calls. It runs in your browser.</p>
+            <p>The sample run needs no key and makes no network calls. Everything runs locally in your browser.</p>
           </div>
           <div className="fact">
-            <h2>Your key stays in page memory</h2>
-            <p>A live run uses your own OpenRouter key and free models only. The key is never stored.</p>
+            <h2>Your key stays in memory</h2>
+            <p>Live runs use your own OpenRouter key and free models only. The key is never saved to storage.</p>
           </div>
           <div className="fact">
-            <h2>Re-run every check</h2>
+            <h2>Open source and tested</h2>
             <p>
-              The source is MIT licensed, and <code>pnpm test</code> runs its unit and component tests.
+              Released under the MIT licence. Run <code>pnpm test</code> to re-run all parsing, grading, and quote
+              checks.
             </p>
           </div>
         </section>
@@ -143,121 +133,96 @@ export function Landing() {
             <h2 id="how-h">How it finds the place</h2>
             <p>
               A model reads each claim against its source. The app, not the model, decides what reaches you: only a
-              sentence that is really in the source.
+              sentence found verbatim in the source text.
             </p>
           </div>
-          <div className="diagram">
-            <ol className="flow">
-              <li className="node">
-                <h3>Your paragraph</h3>
-                <p>Paste it with its reference list, in APA author-year or numbered style.</p>
-              </li>
-              <li className="node">
-                <h3>Claims and sources</h3>
-                <p>
-                  Every sentence with a citation becomes a claim. A DOI is read as open-access full text from Europe
-                  PMC, or the abstract from OpenAlex. Other sources you paste.
-                </p>
-              </li>
-              <li className="node split">
-                <div className="node ai">
-                  <p className="pill ai-pill">Where the AI is</p>
-                  <h3>A free model reads one claim and one source</h3>
-                  <p>It must answer with a grade, one whole sentence copied from the source, and a reason.</p>
-                </div>
-                <div className="node">
-                  <h3>The app checks the quote</h3>
-                  <p>
-                    The quote must be whole sentences found word for word in the source. If it is not, the grade is
-                    thrown away.
-                  </p>
-                </div>
-              </li>
-              <li className="node">
-                <h3>The place, highlighted</h3>
-                <p>
-                  The kept sentence is shown between the sentences around it, with warnings for numbers, negations and
-                  hedges worth a second look.
-                </p>
-              </li>
-            </ol>
-          </div>
+          <ol className="pipeline">
+            <li className="pipe-step">
+              <span className="step-number" aria-hidden="true">
+                1
+              </span>
+              <h3>Parse your paragraph</h3>
+              <p>
+                Paste text with a reference list in APA author-year or numbered style. Every cited sentence becomes a
+                claim; uncited sentences are listed separately.
+              </p>
+            </li>
+            <li className="pipe-step">
+              <span className="step-number" aria-hidden="true">
+                2
+              </span>
+              <h3>Resolve each source</h3>
+              <p>
+                In a live run, a DOI fetches open-access full text from Europe PMC or falls back to the abstract from
+                OpenAlex. Any other source you paste directly.
+              </p>
+            </li>
+            <li className="pipe-step pipe-step--model">
+              <span className="step-number" aria-hidden="true">
+                3
+              </span>
+              <h3>A free model reads the pair</h3>
+              <p>
+                One claim and one source go to a free OpenRouter model. It must return a grade, one whole sentence
+                copied from the source, and a brief reason.
+              </p>
+            </li>
+            <li className="pipe-step pipe-step--gate">
+              <span className="step-number" aria-hidden="true">
+                4
+              </span>
+              <h3>The app verifies the quote</h3>
+              <p>
+                The quote must match whole sentences in the source word for word. Invalid quotes are struck out. Kept
+                quotes appear highlighted between their neighbouring sentences, with warnings on numbers, negations,
+                and hedges.
+              </p>
+            </li>
+          </ol>
         </section>
 
         <section className="proofs wrap" aria-label="The app at work on the synthetic sample">
-          <div className="proof">
-            <div className="proof-text">
-              <h2>A made-up quote does not get through</h2>
-              <p>
-                In the sample, the model claims a source says naps match a full night of sleep. That sentence is not in
-                the source, so its answer is struck out and the claim reads "cannot tell".
-              </p>
-              <p className="proof-src">Live, from the synthetic sample.</p>
-            </div>
-            <div className="proof-live">{proof(2)}</div>
-          </div>
-          <div className="proof flip">
-            <div className="proof-text">
-              <h2>When two sources disagree, it says so</h2>
-              <p>
-                One cited source backs the claim and the other says the opposite. You see both sentences side by side
-                instead of one grade that hides the other.
-              </p>
-              <p className="proof-src">Live, from the synthetic sample.</p>
-            </div>
-            <div className="proof-live">{proof(3)}</div>
-          </div>
-          <div className="proof">
-            <div className="proof-text">
-              <h2>It tells you what it did not check</h2>
-              <p>
-                Every run ends with what the app checked, what it left to you, which model answered, and every outside
-                service it called.
-              </p>
-              <p className="proof-src">Live, the summary of the synthetic sample run.</p>
-            </div>
-            <div className="proof-live proof-summary">
-              {outcome && <CheckSummary modelLabel={outcome.report.modelLabel} services={[]} />}
-            </div>
-          </div>
-        </section>
-
-        <section id="example" className="example wrap" aria-labelledby="example-h">
-          <div className="example-card">
-            <p className="pill scenario">A made-up scenario, on the synthetic sample</p>
-            <h2 id="example-h">The 18% that was really 8%</h2>
-            <ol className="story">
-              <li>
-                Say a student is finishing a literature review on sleep and memory. One sentence reads: "In one trial,
-                memory scores rose by 18% after two weeks of extra sleep (Alder &amp; Birch, 2025)."
-              </li>
-              <li>
-                Checking by hand means opening every source and hunting for the passage, which few students do before a
-                deadline.
-              </li>
-              <li>She pastes the paragraph into Show Me Where. The source sentence comes back highlighted:</li>
-            </ol>
-            <div className="story-reading" aria-live="off">
-              {story && storyCheck?.evidence && (
-                <>
-                  <p className="verdict" data-grade={story.headline}>
-                    {HEADLINE_TEXT[story.headline]}
-                  </p>
-                  <p className="story-quote">
-                    <mark className="quote">{storyCheck.evidence}</mark>
-                  </p>
-                  {storyCheck.warnings.map((w) => (
-                    <p className="story-warning" key={w}>
-                      {w}
-                    </p>
-                  ))}
-                </>
-              )}
-            </div>
-            <p className="story-end">
-              She changes 18% to 8% before she hands it in. She read the right sentence of the right source, which is
-              the check she would have skipped.
+          <div className="section-head">
+            <h2>What the verifier catches</h2>
+            <p>
+              Each block below is rendered live by the app's own result components from the bundled synthetic sample.
             </p>
+          </div>
+          <div className="proof-list">
+            <article className="proof-row">
+              <div className="proof-text">
+                <h3>A made-up quote does not get through</h3>
+                <p>
+                  In the sample, the reply claims a source says naps match a full night of sleep. That sentence does
+                  not exist in the source, so the answer is struck out and the claim reads "cannot tell".
+                </p>
+              </div>
+              <div className="proof-live">{proof(2)}</div>
+            </article>
+
+            <article className="proof-row">
+              <div className="proof-text">
+                <h3>When two sources disagree, it says so</h3>
+                <p>
+                  One cited source backs the claim and the other says the opposite. You read both source sentences
+                  together instead of one blended verdict.
+                </p>
+              </div>
+              <div className="proof-live">{proof(3)}</div>
+            </article>
+
+            <article className="proof-row">
+              <div className="proof-text">
+                <h3>Every run states what it did not check</h3>
+                <p>
+                  Results end with a summary naming what the app checked, what stays up to your reading, which model
+                  answered, and every external service contacted.
+                </p>
+              </div>
+              <div className="proof-live proof-summary">
+                {outcome && <CheckSummary modelLabel={outcome.report.modelLabel} services={[]} />}
+              </div>
+            </article>
           </div>
         </section>
 
@@ -266,64 +231,47 @@ export function Landing() {
             <h2 id="limits-h">What it cannot tell you</h2>
             <ul>
               <li>
-                Whether a sentence really backs your claim. That is the model's reading, and the page says so beside
-                every quote.
+                Whether a sentence truly supports your claim. That judgement is the model's reading, and the page says
+                so beside every quote.
               </li>
-              <li>Anything behind a paywall, in a PDF or on a web page. Paste that text in instead.</li>
+              <li>Anything behind a paywall, inside a PDF, or on a web page. Paste that text into step 2 instead.</li>
               <li>Much from an abstract alone: claims checked against an abstract often end at "cannot tell".</li>
-              <li>Citation styles other than numbered and APA author-year.</li>
-              <li>Whether a source is trustworthy.</li>
+              <li>Citation styles other than numbered brackets and APA author-year.</li>
+              <li>Whether a cited study is accurate, peer reviewed, or trustworthy.</li>
               <li>
-                Its defences against hostile source text lower the risk but do not remove it. Free models also have rate
-                limits, so a long paragraph can end in "check failed".
+                Prompt-injection defences lower the risk from hostile source text but do not remove it. Free models
+                also carry rate limits, so a long paragraph can end in "check failed".
               </li>
             </ul>
           </div>
-          <div className="limits-side">
-            <h2>Where the AI is, and how this was made</h2>
+          <aside className="limits-side" aria-labelledby="data-h">
+            <h2 id="data-h">Where your data goes</h2>
             <p>
-              The only model is a free OpenRouter model, called in a live run with your own key. The sample on this site
-              replays hand-written replies: no real model run is shown anywhere here.
+              In the sample run, nothing leaves your browser. Zero requests are sent, fonts are bundled locally, and
+              the site sets no cookies.
             </p>
-            <p>The project was built by AI coding agents directed by Kesh, for SLAY HACKS 2026.</p>
-          </div>
+            <p>
+              In a live run, DOIs are sent to Europe PMC and OpenAlex to fetch source text, and each claim plus source
+              goes to OpenRouter under your own key for free models only. Your key stays in page memory and is never
+              saved to storage.
+            </p>
+            <p className="limits-link">
+              <a href={PRIVACY}>Read the privacy page</a>
+            </p>
+          </aside>
         </section>
 
-        <section className="band" aria-labelledby="band-h">
-          <div className="wrap band-in">
-            <h2 id="band-h">Read the sentence before you hand it in</h2>
-            <a className="btn band-btn" href={APP}>
-              Try the sample <ArrowIcon />
+        <section className="closing wrap" aria-labelledby="closing-h">
+          <div className="closing-in">
+            <h2 id="closing-h">Read the sentence before you hand it in</h2>
+            <a className="btn fill" href={APP}>
+              Try the sample
             </a>
           </div>
         </section>
       </main>
 
-      <footer className="foot wrap">
-        <a className="wordmark" href={import.meta.env.BASE_URL}>
-          <Mark size={18} />
-          Show Me Where
-        </a>
-        <ul>
-          <li>
-            <a href={SOURCE_URL}>Source code</a>
-          </li>
-          <li>
-            <a href={`${SOURCE_URL}#how-it-was-built`}>How it was made</a>
-          </li>
-          <li>
-            <a href={`${SOURCE_URL}/blob/main/LICENSE`}>MIT licence</a>
-          </li>
-          <li>
-            <a href={`${import.meta.env.BASE_URL}THIRD_PARTY_NOTICES.txt`}>Third-party notices</a>
-          </li>
-          <li>
-            <button type="button" className="theme-toggle" onClick={toggleTheme} aria-pressed={theme === "dark"}>
-              Dark theme
-            </button>
-          </li>
-        </ul>
-      </footer>
+      <SummitsFooter />
     </>
   );
 }
