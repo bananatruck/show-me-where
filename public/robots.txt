@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bananatruck.github.io/show-me-where/sitemap.xml
