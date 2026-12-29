@@ -6,11 +6,12 @@ export default defineConfig({
   base: "/show-me-where/",
   plugins: [react()],
   build: {
-    // Two pages: the landing page at the site's root, and the app at /app/.
+    // Three pages: landing page at root, the app at /app/, and privacy policy at /privacy/.
     rolldownOptions: {
       input: {
         main: "index.html",
         app: "app/index.html",
+        privacy: "privacy/index.html",
       },
     },
   },

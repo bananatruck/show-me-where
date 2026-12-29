@@ -1,0 +1,130 @@
+.privacy-main {
+  max-width: var(--spread);
+  margin: 0 auto;
+  padding: 48px 24px 32px;
+}
+
+.privacy-body {
+  max-width: 48rem;
+}
+
+.privacy-body h1 {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(2.1rem, 4.5vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.privacy-lead {
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin: 14px 0 0;
+  max-width: 40rem;
+}
+
+.privacy-section {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--rule);
+}
+
+.privacy-section h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.45rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+}
+
+.privacy-section p {
+  color: var(--ink-soft);
+  margin: 0 0 14px;
+}
+
+.privacy-section p:last-child {
+  margin-bottom: 0;
+}
+
+.privacy-ledger {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  gap: 12px 24px;
+  margin: 0;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+}
+
+.privacy-ledger dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.privacy-ledger dd {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin: 16px 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.privacy-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  text-align: left;
+}
+
+.privacy-table th,
+.privacy-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.privacy-table thead th {
+  background: var(--subtle);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.privacy-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.privacy-table td {
+  color: var(--ink-soft);
+}
+
+.inline-link {
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+.site-summits {
+  margin-top: 32px;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 640px) {
+  .privacy-main {
+    padding: 32px 16px 24px;
+  }
+  .privacy-ledger {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .privacy-ledger dd + dt {
+    margin-top: 10px;
+  }
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6f9" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f141f" />
+    <meta
+      name="description"
+      content="Exact details of what Show Me Where stores locally and what it sends over the network in sample mode and live mode."
+    />
+    <link rel="canonical" href="https://bananatruck.github.io/show-me-where/privacy/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Show Me Where" />
+    <meta property="og:title" content="Privacy: Show Me Where" />
+    <meta
+      property="og:description"
+      content="Zero cookies, zero analytics, local bundled fonts, and exact disclosure of sample mode versus live mode network requests."
+    />
+    <meta property="og:url" content="https://bananatruck.github.io/show-me-where/privacy/" />
+    <meta property="og:image" content="https://bananatruck.github.io/show-me-where/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Show Me Where proof sheet highlighting a verified source sentence in yellow" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Privacy: Show Me Where" />
+    <meta
+      name="twitter:description"
+      content="Zero cookies, zero analytics, local bundled fonts, and exact disclosure of sample mode versus live mode network requests."
+    />
+    <meta name="twitter:image" content="https://bananatruck.github.io/show-me-where/og-image.png" />
+    <meta name="twitter:image:alt" content="Show Me Where proof sheet highlighting a verified source sentence in yellow" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23111827'/%3E%3Cpath d='M3.5 4.5h9M3.5 11.5h6' stroke='%23f4f6f9' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M3 8h10' stroke='%23f7e353' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <title>Privacy: Show Me Where</title>
+    <script>
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem("show-me-where.theme");
+        } catch (e) {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/privacy/main.tsx"></script>
+  </body>
+</html>
